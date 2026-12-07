@@ -1,1 +1,3059 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#142d3b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Ghar Kharch</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
+    :root {
+      --primary: #142D3B;
+      --green: #15966C;
+      --orange: #E97843;
+      --blue: #2563EB;
+      --bg: #F3F6F8;
+      --white: #FFFFFF;
+      --card: #FFFFFF;
+      --soft: #F1F5F8;
+      --border: #DCE4E9;
+      --text: #20313B;
+      --muted: #758590;
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+
+    body.dark {
+      --primary: #E2F1EC;
+      --green: #22C58B;
+      --orange: #FB923C;
+      --blue: #60A5FA;
+      --bg: #0D161C;
+      --white: #142028;
+      --card: #16232C;
+      --soft: #1E2E39;
+      --border: #283C49;
+      --text: #E8F1F5;
+      --muted: #93A5B1;
+      --nav-bg: rgba(18, 28, 35, 0.96);
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0F232E, #1D5346);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: white;
+    }
+
+    .lock-screen.show {
+      display: flex;
+    }
+
+    .lock-box {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      padding: 26px 22px;
+      border-radius: 22px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .lock-box h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .lock-box p {
+      font-size: 13px;
+      color: #D7EAE4;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .pin-input {
+      width: 100%;
+      text-align: center;
+      font-size: 24px;
+      letter-spacing: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      color: #142D3B;
+      background: #FFFFFF;
+    }
+
+    .app {
+      max-width: 600px;
+      min-height: 100dvh;
+      margin: auto;
+      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      background: var(--card);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      background: rgba(21, 150, 108, 0.14);
+      border-radius: 13px;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand h2 {
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .brand small {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+      align-items: center;
+    }
+
+    .role-badge {
+      background: rgba(21, 150, 108, 0.15);
+      color: var(--green);
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: bold;
+      max-width: 90px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .role-badge.member-mode {
+      background: rgba(245, 158, 11, 0.18);
+      color: #D97706;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-weight: bold;
+      color: var(--primary);
+      font-size: 12px;
+      min-height: 35px;
+    }
+
+    main {
+      padding: 14px 16px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .reminder-banner {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 13px;
+      font-size: 12px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .balance-card {
+      background: linear-gradient(135deg, #142D3B, #236052);
+      padding: 20px;
+      border-radius: 22px;
+      color: white;
+      box-shadow: 0 10px 24px rgba(10, 25, 34, 0.22);
+    }
+
+    .balance-card p {
+      color: #C7D9DF;
+      font-size: 13px;
+    }
+
+    .balance-card h1 {
+      font-size: 31px;
+      margin: 8px 0 14px;
+      word-break: break-word;
+    }
+
+    .mode-strip {
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+      color: #D9ECE6;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .balance-details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-top: 1px solid #ffffff35;
+      padding-top: 14px;
+    }
+
+    .balance-details small {
+      color: #C7D9DF;
+      font-size: 11px;
+      display: block;
+    }
+
+    .balance-details h3 {
+      margin-top: 4px;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    #totalIncome { color: #7AE4B5; }
+    #totalExpense { color: #FFC09F; }
+    #totalLentPending { color: #93C5FD; }
+
+    .budget-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #ffffff35;
+    }
+
+    .budget-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #C7D9DF;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #ffffff25;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #7AE4B5;
+      width: 0%;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .progress-fill.danger {
+      background: #FF7B7B;
+    }
+
+    .action-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .action-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .action {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 13px 10px;
+      border: 1px solid transparent;
+      border-radius: 15px;
+      text-align: left;
+      font-size: 12px;
+      min-height: 68px;
+    }
+
+    .action span {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .income-action { background: rgba(21, 150, 108, 0.15); color: var(--green); }
+    .expense-action { background: rgba(233, 120, 67, 0.16); color: var(--orange); }
+    .lent-action { background: rgba(37, 99, 235, 0.16); color: var(--blue); }
+
+    .quick-templates {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chip-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 0 12px;
+      gap: 10px;
+    }
+
+    .section-heading h2,
+    .section-heading h3,
+    .page > h2 {
+      font-size: 18px;
+    }
+
+    .link-btn {
+      background: transparent;
+      color: var(--green);
+      border: none;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 4px 2px;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .transaction-list,
+    .person-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .transaction {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .trans-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .trans-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--soft);
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .trans-info { min-width: 0; }
+
+    .trans-info strong {
+      display: block;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .trans-info small {
+      color: var(--muted);
+      font-size: 11px;
+      display: block;
+      margin-top: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .trans-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .trans-amount {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .plus { color: var(--green); }
+    .minus { color: var(--orange); }
+    .lent-tag { color: var(--blue); }
+    .repaid-tag { color: #0D9488; }
+
+    .trans-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      justify-content: flex-end;
+    }
+
+    .trans-actions button {
+      border: none;
+      background: var(--soft);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .person-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .person-card.selected {
+      border-color: var(--blue);
+      background: rgba(37, 99, 235, 0.08);
+    }
+
+    .person-card h4 {
+      font-size: 15px;
+      color: var(--primary);
+      overflow-wrap: anywhere;
+    }
+
+    .person-card small {
+      color: var(--muted);
+      font-size: 11px;
+      display: block;
+      margin-top: 3px;
+    }
+
+    .badge-overdue {
+      display: inline-block;
+      background: rgba(220, 38, 38, 0.16);
+      color: #EF4444;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: 6px;
+    }
+
+    .badge-soon {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.18);
+      color: #F59E0B;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: 6px;
+    }
+
+    .person-detail-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .person-detail-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .person-quick-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      border: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .lent-mini { background: rgba(37, 99, 235, 0.15); color: var(--blue); }
+    .repay-mini { background: rgba(21, 150, 108, 0.15); color: var(--green); }
+    .copy-mini { background: var(--soft); color: var(--text); }
+
+    .person-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--soft);
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .stat-box small {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .stat-box strong {
+      font-size: 13px;
+      margin-top: 4px;
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .interest-banner {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .sub-heading {
+      font-size: 14px;
+      margin: 12px 0 10px;
+      color: var(--primary);
+    }
+
+    .input {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 11px 12px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      margin: 7px 0 14px;
+      color: var(--text);
+      scroll-margin-bottom: 90px;
+    }
+
+    .input:focus {
+      border-color: var(--green);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .cat-add-row {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 8px;
+    }
+
+    .primary-small,
+    .primary-btn {
+      background: #142D3B;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 15px;
+      font-weight: bold;
+      min-height: 44px;
+    }
+
+    body.dark .primary-small,
+    body.dark .primary-btn {
+      background: #22C58B;
+      color: #091511;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .danger-btn {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .secondary-btn {
+      background: rgba(21, 150, 108, 0.16);
+      color: var(--green);
+      border: none;
+      padding: 12px;
+      border-radius: 11px;
+      font-weight: bold;
+      min-height: 44px;
+    }
+
+    .report-card,
+    .setting-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 15px;
+      margin: 12px 0;
+    }
+
+    .report-card p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .report-card h2 {
+      margin-top: 6px;
+    }
+
+    .setting-card h3 {
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .helper-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .sync-status {
+      font-size: 11px;
+      color: var(--green);
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    .page > label,
+    .modal-content label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .category-row {
+      padding: 10px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      gap: 8px;
+    }
+
+    .category-row small {
+      color: var(--muted);
+      font-size: 11px;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .row-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .edit-limit-btn {
+      background: rgba(37, 99, 235, 0.15);
+      color: var(--blue);
+      border: none;
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .category-row button.del-btn {
+      background: rgba(239, 68, 68, 0.16);
+      color: #EF4444;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      flex-shrink: 0;
+    }
+
+    .danger-btn {
+      background: rgba(239, 68, 68, 0.16);
+      color: #EF4444;
+      padding: 12px;
+      border: none;
+      border-radius: 11px;
+      font-weight: bold;
+      min-height: 44px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0009;
+      z-index: 20;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    #pinVerifyModal {
+      z-index: 40;
+    }
+
+    .modal-content {
+      width: 100%;
+      max-width: 600px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--card);
+      color: var(--text);
+      padding: 20px 20px calc(28px + env(safe-area-inset-bottom));
+      border-radius: 22px 22px 0 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: -20px;
+      background: var(--card);
+      padding-top: 4px;
+      padding-bottom: 10px;
+      z-index: 2;
+    }
+
+    .close-btn {
+      border: none;
+      background: var(--soft);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 9px;
+      min-height: 38px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 20px);
+      max-width: 580px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+      z-index: 10;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      min-width: 58px;
+      padding: 6px 8px;
+      border-radius: 15px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item span {
+      font-size: 19px;
+      line-height: 1.1;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-item small {
+      font-size: 10px;
+      letter-spacing: 0.2px;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(21, 150, 108, 0.18), rgba(37, 99, 235, 0.14));
+      color: var(--green);
+      font-weight: bold;
+      box-shadow: inset 0 0 0 1px rgba(21, 150, 108, 0.28);
+    }
+
+    .nav-item.active span {
+      transform: translateY(-1px) scale(1.08);
+    }
+
+    .empty {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 24px 15px;
+      border-radius: 13px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    #categoryReport { margin-top: 12px; }
+
+    .category-report-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 8px 0;
+      padding: 12px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      main { padding: 22px; }
+      .modal { align-items: center; }
+      .modal-content {
+        border-radius: 20px;
+        padding-bottom: 22px;
+        border: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Strict PIN Gate on App Open / Lock -->
+<div id="lockScreen" class="lock-screen show">
+  <div class="lock-box">
+    <h2>🔒 Ghar Kharch</h2>
+    <p id="lockMsg">App खोलने के लिए सही 4-अंकों का PIN डालें। (Owner PIN या Member PIN)</p>
+    <input type="password" id="pinUnlockInput" class="pin-input" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+    <button type="button" class="primary-btn" onclick="unlockWithPin()" id="unlockBtn">PIN से खोलें</button>
+  </div>
+</div>
+
+<!-- PIN Verification Modal -->
+<div id="pinVerifyModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-heading">
+      <h2 id="pinVerifyTitle">🔐 PIN Verify</h2>
+      <button type="button" onclick="closePinVerifyModal()" class="close-btn">✕</button>
+    </div>
+    <p class="helper-note" id="pinVerifyDesc">कृपया 4-अंकों का PIN डालें।</p>
+    <input type="password" id="entryPinInput" class="pin-input" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+    <button type="button" class="primary-btn" onclick="confirmPinAndProceed()">Verify करें</button>
+  </div>
+</div>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🏠</div>
+      <div>
+        <h2>Ghar Kharch</h2>
+        <small id="dateText">Smart Expense Manager</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="activeRoleBadge" class="role-badge">Locked</span>
+      <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Day / Night Mode">🌙</button>
+      <button type="button" class="icon-btn" id="lockNowBtn" onclick="lockAppNow()" title="Lock">🔒</button>
+      <button type="button" class="icon-btn" id="langBtn">EN</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Dashboard -->
+    <section id="dashboard" class="page active">
+
+      <div id="dueReminderBanner" class="reminder-banner"></div>
+
+      <div class="balance-card">
+        <p data-i18n="balance">कुल बैलेंस</p>
+        <h1 id="balance">₹0</h1>
+
+        <div class="mode-strip">
+          <span id="cashSummary">Cash: ₹0</span>
+          <span id="upiSummary">UPI/Bank: ₹0</span>
+        </div>
+
+        <div class="balance-details">
+          <div>
+            <small data-i18n="income">आमदनी</small>
+            <h3 id="totalIncome">₹0</h3>
+          </div>
+          <div>
+            <small data-i18n="expense">खर्च</small>
+            <h3 id="totalExpense">₹0</h3>
+          </div>
+          <div>
+            <small data-i18n="lentPending">लेन-देन बकाया</small>
+            <h3 id="totalLentPending">₹0</h3>
+          </div>
+        </div>
+
+        <div id="budgetBox" class="budget-box" style="display:none;">
+          <div class="budget-header">
+            <small id="budgetLabel">मासिक बजट</small>
+            <small id="budgetStats">₹0 / ₹0</small>
+          </div>
+          <div class="progress-bar">
+            <div id="budgetProgress" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="dashboardActionGrid" class="action-grid-3">
+        <button type="button" id="btnAddIncome" class="action income-action" onclick="openForm('income')">
+          <span>＋</span>
+          <strong data-i18n="addIncome">आमदनी</strong>
+        </button>
+
+        <button type="button" class="action expense-action" onclick="openForm('expense')">
+          <span>－</span>
+          <strong data-i18n="addExpense">खर्च</strong>
+        </button>
+
+        <button type="button" class="action lent-action" onclick="openForm('lent')">
+          <span>🤝</span>
+          <strong data-i18n="addLent">लेन-देन</strong>
+        </button>
+      </div>
+
+      <div class="quick-templates" id="quickTemplates">
+        <button type="button" class="chip-btn" onclick="openQuickTemplate('milk', 'दूध')">⚡ दूध</button>
+        <button type="button" class="chip-btn" onclick="openQuickTemplate('vegetables', 'सब्जी')">⚡ सब्जी</button>
+        <button type="button" class="chip-btn" onclick="openQuickTemplate('rent', 'मकान किराया')">⚡ किराया</button>
+        <button type="button" class="chip-btn" onclick="openQuickTemplate('electricity', 'बिजली बिल')">⚡ बिजली</button>
+        <button type="button" class="chip-btn" onclick="openQuickTemplate('mobile', 'मोबाइल रिचार्ज')">⚡ मोबाइल</button>
+      </div>
+
+      <div class="section-heading">
+        <h3 data-i18n="recent">हाल की एंट्री</h3>
+        <button type="button" class="link-btn" onclick="showPage('transactions')" data-i18n="viewAll">सभी देखें</button>
+      </div>
+
+      <div id="recentList" class="transaction-list"></div>
+
+    </section>
+
+    <!-- Transactions -->
+    <section id="transactions" class="page">
+      <div class="section-heading">
+        <h2 data-i18n="transactions">सभी लेन-देन</h2>
+        <button type="button" class="primary-small" onclick="openForm('expense')">+ Add</button>
+      </div>
+
+      <div class="filter-row">
+        <input type="month" id="filterMonth" class="input">
+        <select id="filterType" class="input">
+          <option value="all" data-i18n="allTypes">सभी प्रकार</option>
+          <option value="expense" data-i18n="expenseType">खर्च</option>
+          <option value="income" data-i18n="incomeType">आमदनी</option>
+          <option value="lent" data-i18n="lentType">उधार दिया</option>
+          <option value="repaid" data-i18n="repaidType">उधार वापस मिला</option>
+        </select>
+      </div>
+
+      <div class="filter-row">
+        <input type="search" id="filterSearch" class="input" placeholder="नाम या नोट खोजें...">
+        <select id="filterMode" class="input">
+          <option value="all">Cash + UPI/Bank</option>
+          <option value="cash">Cash</option>
+          <option value="upi">UPI / Bank</option>
+        </select>
+      </div>
+
+      <select id="filterMember" class="input">
+        <option value="all">सभी Members</option>
+      </select>
+
+      <div id="allTransactions" class="transaction-list"></div>
+    </section>
+
+    <!-- Udhar / Person Ledger -->
+    <section id="udhar" class="page">
+      <div class="section-heading">
+        <h2 data-i18n="udharLedger">लेन-देन खाता (व्यक्ति के अनुसार)</h2>
+        <button type="button" class="primary-small" onclick="openForm('lent')">+ लेन-देन</button>
+      </div>
+
+      <div id="personSummaryList" class="person-list"></div>
+
+      <div id="personDetailBox" class="person-detail-card" style="display:none;">
+        <div class="person-detail-top">
+          <div>
+            <h3 id="selectedPersonName">—</h3>
+            <small id="selectedPersonMeta"></small>
+          </div>
+          <div class="person-quick-btns">
+            <button type="button" class="mini-btn lent-mini" onclick="openForm('lent', currentSelectedPerson)" data-i18n="giveMore">+ दें</button>
+            <button type="button" class="mini-btn repay-mini" onclick="openForm('repaid', currentSelectedPerson)" data-i18n="receiveRepay">+ वापस लें</button>
+            <button type="button" class="mini-btn copy-mini" onclick="copyPersonSummary()" id="copySummaryBtn">📋 Summary</button>
+          </div>
+        </div>
+
+        <div class="person-stats-grid">
+          <div class="stat-box">
+            <small data-i18n="totalGiven">कुल दिया</small>
+            <strong id="pTotalGiven">₹0</strong>
+          </div>
+          <div class="stat-box">
+            <small data-i18n="totalReceived">कुल वापस मिला</small>
+            <strong id="pTotalReceived">₹0</strong>
+          </div>
+          <div class="stat-box">
+            <small data-i18n="pendingAmount">बकाया राशि</small>
+            <strong id="pPending">₹0</strong>
+          </div>
+        </div>
+
+        <div id="pInterestInfo" class="interest-banner" style="display:none;"></div>
+
+        <h4 class="sub-heading" data-i18n="personHistory">व्यक्ति की पूरी हिस्ट्री</h4>
+        <div id="personHistoryList" class="transaction-list"></div>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section id="reports" class="page">
+      <div class="section-heading">
+        <h2 data-i18n="reports">रिपोर्ट</h2>
+        <button type="button" class="primary-small" onclick="exportCSV()">📊 CSV</button>
+      </div>
+
+      <label data-i18n="selectMonth">महीना चुनें</label>
+      <input type="month" id="reportMonth" class="input">
+
+      <div class="report-card">
+        <p data-i18n="income">आमदनी</p>
+        <h2 id="reportIncome">₹0</h2>
+      </div>
+
+      <div class="report-card">
+        <p data-i18n="expense">खर्च</p>
+        <h2 id="reportExpense">₹0</h2>
+      </div>
+
+      <div class="report-card">
+        <p data-i18n="saving">बचत</p>
+        <h2 id="reportSaving">₹0</h2>
+      </div>
+
+      <h3 data-i18n="categoryReport">कैटेगरी के अनुसार खर्च</h3>
+      <div id="categoryReport"></div>
+    </section>
+
+    <!-- Settings (Owner PIN Protected) -->
+    <section id="settings" class="page">
+      <h2 data-i18n="settings">सेटिंग (सिर्फ Owner)</h2>
+
+      <div class="setting-card">
+        <h3>☁️ Firebase Realtime Database Sync</h3>
+        <p class="helper-note">कोड में अपना Firebase Realtime Database URL सेट करें। डेटा लोकल के साथ क्लाउड पर भी भेजा और लाया जा सकेगा।</p>
+        <div class="two-col">
+          <button type="button" class="primary-btn" onclick="runAsOwner(() => syncToFirebase())">☁️ Firebase में भेजें</button>
+          <button type="button" class="secondary-btn" onclick="runAsOwner(() => syncFromFirebase())">📥 Firebase से लाएं</button>
+        </div>
+        <div id="firebaseSyncStatus" class="sync-status"></div>
+      </div>
+
+      <div class="setting-card">
+        <h3>🪪 अपना नाम बदलें (Owner Profile)</h3>
+        <p class="helper-note">यहाँ अपना नाम बदलें (सिर्फ "Self" नहीं, आप जो चाहें नाम लिख सकते हैं)।</p>
+        <input type="text" id="ownerNameInput" class="input" placeholder="अपना नाम लिखें">
+        <button type="button" class="primary-btn" onclick="runAsOwner(() => updateOwnerNameConfirmed())">नाम सेव करें</button>
+      </div>
+
+      <div class="setting-card">
+        <h3>🔑 Owner PIN बदलें</h3>
+        <p class="helper-note">यह आपका मुख्य PIN है। Member जोड़ने/हटाने, Limit बदलने और Data Delete करने के लिए सिर्फ यही PIN लगेगा। (शुरुआती PIN: 1234)</p>
+        <input type="password" id="ownerPinInput" class="input" inputmode="numeric" maxlength="4" placeholder="नया 4-अंकों का Owner PIN" autocomplete="off">
+        <button type="button" class="primary-btn" onclick="changeOwnerPin()">Owner PIN सेव करें</button>
+      </div>
+
+      <div class="setting-card">
+        <h3>👨‍👩‍👧‍👦 Members (Limit कम/ज्यादा करें या नया जोड़ें)</h3>
+        <p class="helper-note">किसी member की limit कम या ज्यादा करने के लिए लिस्ट में ✏️ Limit दबाएं।</p>
+        <div id="memberList"></div>
+        <input type="text" id="newMemberName" class="input" placeholder="Member का नाम (जैसे Rohan)">
+        <div class="two-col">
+          <div>
+            <label>Member PIN (4 अंक)</label>
+            <input type="password" id="newMemberPin" class="input" inputmode="numeric" maxlength="4" placeholder="जैसे 2222" autocomplete="off">
+          </div>
+          <div>
+            <label>Approved Limit (₹)</label>
+            <input type="number" id="newMemberLimit" class="input" min="1" step="any" placeholder="जैसे 1500">
+          </div>
+        </div>
+        <button type="button" class="primary-btn" onclick="runAsOwner(() => addMemberConfirmed())">Owner PIN से Member जोड़ें</button>
+      </div>
+
+      <div class="setting-card">
+        <h3 data-i18n="budget">मासिक बजट</h3>
+        <input type="number" id="budgetInput" class="input" placeholder="₹ Budget" min="0" step="any">
+        <button type="button" class="primary-btn" onclick="runAsOwner(() => saveBudgetConfirmed())" data-i18n="save">सेव करें</button>
+      </div>
+
+      <div class="setting-card">
+        <h3 data-i18n="backup">डेटा बैकअप</h3>
+        <button type="button" class="primary-btn" onclick="exportData()" data-i18n="export">Backup डाउनलोड करें</button>
+        <button type="button" class="secondary-btn" onclick="exportCSV()">CSV डाउनलोड करें (Excel/Sheets)</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <button type="button" class="secondary-btn" onclick="runAsOwner(() => document.getElementById('importFile').click())" data-i18n="restore">Backup Restore करें</button>
+      </div>
+
+      <div class="setting-card">
+        <h3 data-i18n="categories">खर्च कैटेगरी प्रबंधन</h3>
+        <div id="categoryList"></div>
+        <div class="cat-add-row">
+          <select id="newCategoryIcon" class="input icon-select">
+            <option value="📦">📦</option>
+            <option value="🎁">🎁</option>
+            <option value="⛽">⛽</option>
+            <option value="💇">💇</option>
+            <option value="🧹">🧹</option>
+            <option value="🐶">🐶</option>
+            <option value="🛠️">🛠️</option>
+            <option value="👕">👕</option>
+          </select>
+          <input type="text" id="newCategory" class="input" placeholder="नई कैटेगरी">
+        </div>
+        <button type="button" class="primary-btn" onclick="runAsOwner(() => addCategoryConfirmed())" data-i18n="addCategory">कैटेगरी जोड़ें</button>
+      </div>
+
+      <div class="setting-card danger-card">
+        <h3 data-i18n="danger">खतरनाक क्षेत्र (सिर्फ Owner PIN)</h3>
+        <button type="button" class="danger-btn" onclick="runAsOwner(() => clearDataConfirmed())" data-i18n="clear">सारा डेटा मिटाएं</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add / Edit Modal -->
+  <div id="formModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-heading">
+        <h2 id="formHeading">नई एंट्री</h2>
+        <button type="button" onclick="closeForm()" class="close-btn">✕</button>
+      </div>
+
+      <form id="transactionForm">
+        <input type="hidden" id="editId">
+
+        <label data-i18n="type">प्रकार</label>
+        <select id="type" class="input">
+          <option value="expense">खर्च</option>
+          <option value="lent">उधार दिया (लेन-देन)</option>
+          <option value="repaid">उधार वापस मिला (लेन-देन)</option>
+          <option value="income">आमदनी (सिर्फ Owner)</option>
+        </select>
+
+        <div id="personFields" style="display:none;">
+          <label data-i18n="personName">व्यक्ति का नाम (जैसे Rohan)</label>
+          <input type="text" id="personName" class="input" list="personSuggestions" placeholder="जैसे Rohan">
+          <datalist id="personSuggestions"></datalist>
+
+          <div id="lentExtraFields">
+            <div class="two-col">
+              <div>
+                <label data-i18n="interestMonthly">ब्याज (% प्रति माह)</label>
+                <input type="number" id="interestRate" class="input" placeholder="0" min="0" max="100" step="0.1">
+              </div>
+              <div>
+                <label data-i18n="dueDate">वापसी की तारीख (Due Date)</label>
+                <input type="date" id="dueDate" class="input">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label data-i18n="amount">राशि</label>
+            <input type="number" id="amount" class="input" placeholder="₹ 0" min="0.01" step="0.01" required>
+          </div>
+          <div>
+            <label>माध्यम (Mode)</label>
+            <select id="paymentMode" class="input">
+              <option value="cash">Cash</option>
+              <option value="upi">UPI / Bank</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div id="categoryFieldWrap">
+            <label data-i18n="category">कैटेगरी</label>
+            <select id="category" class="input"></select>
+          </div>
+          <div>
+            <label>Member (किसकी एंट्री)</label>
+            <select id="memberSelect" class="input"></select>
+          </div>
+        </div>
+
+        <label data-i18n="note">विवरण</label>
+        <input type="text" id="note" class="input" placeholder="जैसे दूध खरीदा या Rohan को दिया">
+
+        <label data-i18n="date">तारीख</label>
+        <input type="date" id="entryDate" class="input" required>
+
+        <button type="submit" class="primary-btn" data-i18n="saveEntry">PIN डालकर एंट्री सेव करें</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" onclick="showPage('dashboard',this)">
+      <span>🏠</span><small data-i18n="home">होम</small>
+    </button>
+    <button type="button" class="nav-item" onclick="showPage('transactions',this)">
+      <span>🧾</span><small data-i18n="history">हिसाब</small>
+    </button>
+    <button type="button" class="nav-item" onclick="showPage('udhar',this)">
+      <span>🤝</span><small data-i18n="udharTab">लेन-देन</small>
+    </button>
+    <button type="button" class="nav-item" onclick="showPage('reports',this)">
+      <span>📈</span><small data-i18n="reports">रिपोर्ट</small>
+    </button>
+    <button type="button" class="nav-item" onclick="showPage('settings',this)">
+      <span>⚙️</span><small data-i18n="settings">सेटिंग</small>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+"use strict";
+
+// यहाँ अपना Firebase Realtime Database URL डालें (अंत में / न लगाएं)
+const FIREBASE_DB_URL = "https://day-9bb17-default-rtdb.asia-southeast1.firebasedatabase.app";
+const FIREBASE_NODE = "gharKharchData";
+
+const DB_KEY = "gharKharchData_v8";
+const LANG_KEY = "gharKharchLanguage_v1";
+const THEME_KEY = "gharKharchTheme_v1";
+const OWNER_PIN_KEY = "gharKharchOwnerPin_v1";
+
+const defaultCategories = [
+  { id: "food", hi: "किराना", en: "Grocery", icon: "🛒" },
+  { id: "vegetables", hi: "सब्जी", en: "Vegetables", icon: "🥦" },
+  { id: "milk", hi: "दूध", en: "Milk", icon: "🥛" },
+  { id: "electricity", hi: "बिजली", en: "Electricity", icon: "💡" },
+  { id: "water", hi: "पानी", en: "Water", icon: "🚰" },
+  { id: "education", hi: "शिक्षा", en: "Education", icon: "🏫" },
+  { id: "medical", hi: "दवाई", en: "Medical", icon: "💊" },
+  { id: "travel", hi: "यात्रा", en: "Travel", icon: "🚲" },
+  { id: "rent", hi: "किराया", en: "Rent", icon: "🏠" },
+  { id: "mobile", hi: "मोबाइल", en: "Mobile", icon: "📱" },
+  { id: "entertainment", hi: "मनोरंजन", en: "Entertainment", icon: "🎬" },
+  { id: "other", hi: "अन्य", en: "Other", icon: "📦" }
+];
+
+const incomeCategories = [
+  { id: "inc_salary", hi: "वेतन / सैलरी", en: "Salary", icon: "💼" },
+  { id: "inc_business", hi: "व्यापार / काम", en: "Business", icon: "🏪" },
+  { id: "inc_freelance", hi: "फ्रीलांस / साइड काम", en: "Freelance", icon: "💻" },
+  { id: "inc_gift", hi: "उपहार / बोनस", en: "Gift / Bonus", icon: "🎁" },
+  { id: "inc_other", hi: "अन्य आमदनी", en: "Other Income", icon: "💰" }
+];
+
+const translations = {
+  hi: {
+    balance: "कुल बैलेंस",
+    income: "आमदनी",
+    expense: "खर्च",
+    lentPending: "लेन-देन बकाया",
+    addIncome: "आमदनी",
+    addExpense: "खर्च",
+    addLent: "लेन-देन",
+    recent: "हाल की एंट्री",
+    viewAll: "सभी देखें",
+    transactions: "सभी लेन-देन",
+    allTypes: "सभी प्रकार",
+    expenseType: "खर्च",
+    incomeType: "आमदनी",
+    lentType: "उधार दिया",
+    repaidType: "उधार वापस मिला",
+    udharLedger: "लेन-देन खाता (व्यक्ति के अनुसार)",
+    giveMore: "+ दें",
+    receiveRepay: "+ वापस लें",
+    totalGiven: "कुल दिया",
+    totalReceived: "कुल वापस मिला",
+    pendingAmount: "बकाया राशि",
+    personHistory: "व्यक्ति की पूरी हिस्ट्री",
+    reports: "रिपोर्ट",
+    settings: "सेटिंग",
+    selectMonth: "महीना चुनें",
+    saving: "बचत",
+    categoryReport: "कैटेगरी के अनुसार खर्च",
+    budget: "मासिक बजट",
+    save: "सेव करें",
+    backup: "डेटा बैकअप",
+    export: "Backup डाउनलोड करें",
+    restore: "Backup Restore करें",
+    categories: "खर्च कैटेगरी प्रबंधन",
+    danger: "खतरनाक क्षेत्र",
+    clear: "सारा डेटा मिटाएं",
+    addCategory: "कैटेगरी जोड़ें",
+    type: "प्रकार",
+    personName: "व्यक्ति का नाम (जैसे Rohan)",
+    interestMonthly: "ब्याज (% प्रति माह)",
+    dueDate: "वापसी की तारीख",
+    amount: "राशि",
+    category: "कैटेगरी",
+    note: "विवरण",
+    date: "तारीख",
+    saveEntry: "PIN डालकर एंट्री सेव करें",
+    home: "होम",
+    history: "हिसाब",
+    udharTab: "लेन-देन",
+    noData: "अभी कोई एंट्री नहीं है",
+    noUdhar: "अभी कोई लेन-देन एंट्री नहीं है",
+    edit: "Edit",
+    delete: "Delete"
+  },
+  en: {
+    balance: "Total Balance",
+    income: "Income",
+    expense: "Expense",
+    lentPending: "Ledger Pending",
+    addIncome: "Income",
+    addExpense: "Expense",
+    addLent: "Len-Den",
+    recent: "Recent Transactions",
+    viewAll: "View All",
+    transactions: "Transactions",
+    allTypes: "All Types",
+    expenseType: "Expense",
+    incomeType: "Income",
+    lentType: "Lent Out",
+    repaidType: "Repaid",
+    udharLedger: "Len-Den Ledger (By Person)",
+    giveMore: "+ Lend",
+    receiveRepay: "+ Repay",
+    totalGiven: "Total Given",
+    totalReceived: "Total Repaid",
+    pendingAmount: "Pending",
+    personHistory: "Person Transaction History",
+    reports: "Reports",
+    settings: "Settings",
+    selectMonth: "Select Month",
+    saving: "Savings",
+    categoryReport: "Expenses by Category",
+    budget: "Monthly Budget",
+    save: "Save",
+    backup: "Data Backup",
+    export: "Download Backup",
+    restore: "Restore Backup",
+    categories: "Manage Expense Categories",
+    danger: "Danger Zone",
+    clear: "Clear All Data",
+    addCategory: "Add Category",
+    type: "Type",
+    personName: "Person Name (e.g. Rohan)",
+    interestMonthly: "Interest (% / month)",
+    dueDate: "Due Date",
+    amount: "Amount",
+    category: "Category",
+    note: "Description",
+    date: "Date",
+    saveEntry: "Save with PIN",
+    home: "Home",
+    history: "History",
+    udharTab: "Len-Den",
+    noData: "No transactions yet",
+    noUdhar: "No len-den entries yet",
+    edit: "Edit",
+    delete: "Delete"
+  }
+};
+
+let transactions = [];
+let categories = defaultCategories.map(c => ({ ...c }));
+let ownerName = "Owner";
+let members = [{ name: "Owner", pin: "", limit: 0, isOwner: true }];
+let budget = 0;
+let language = localStorage.getItem(LANG_KEY) || "hi";
+let theme = localStorage.getItem(THEME_KEY) || "light";
+let currentSelectedPerson = "";
+let ownerPin = localStorage.getItem(OWNER_PIN_KEY) || "1234";
+let activeRole = "locked";
+let loggedInMember = null;
+let pendingPinCallback = null;
+
+// =====================================
+// FIREBASE SYNC (REST API)
+// =====================================
+
+function setSyncStatus(msg, isErr = false) {
+  const el = document.getElementById("firebaseSyncStatus");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = isErr ? "#EF4444" : "var(--green)";
+}
+
+function getFirebaseEndpoint() {
+  const clean = (FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
+  if (!clean) return "";
+  return `${clean}/${FIREBASE_NODE}.json`;
+}
+
+async function syncToFirebase() {
+  const url = getFirebaseEndpoint();
+  if (!url) {
+    alert("पहले कोड में FIREBASE_DB_URL सेट करें।");
+    return;
+  }
+  setSyncStatus("Firebase में डेटा भेजा जा रहा है...");
+  try {
+    const payload = {
+      updatedAt: new Date().toISOString(),
+      transactions,
+      categories,
+      ownerName,
+      members,
+      budget
+    };
+    const res = await fetch(url, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setSyncStatus(`✅ Synced to Firebase (${new Date().toLocaleTimeString("en-IN")})`);
+    alert("डेटा Firebase में सेव हो गया!");
+  } catch (err) {
+    setSyncStatus("❌ Firebase Sync विफल: " + err.message, true);
+    alert("Firebase में डेटा भेजने में समस्या आई। URL और Database Rules जांचें।");
+  }
+}
+
+async function syncFromFirebase() {
+  const url = getFirebaseEndpoint();
+  if (!url) {
+    alert("पहले कोड में FIREBASE_DB_URL सेट करें।");
+    return;
+  }
+  setSyncStatus("Firebase से डेटा लाया जा रहा है...");
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!data || typeof data !== "object") {
+      setSyncStatus("Firebase पर अभी कोई डेटा नहीं मिला।");
+      alert("Firebase पर कोई डेटा नहीं मिला।");
+      return;
+    }
+    if (!confirm("Firebase से डेटा लाने पर वर्तमान लोकल डेटा बदल जाएगा। जारी रखें?")) {
+      setSyncStatus("");
+      return;
+    }
+
+    if (Array.isArray(data.transactions)) {
+      transactions = data.transactions.filter(isValidTransaction);
+    }
+    if (Array.isArray(data.categories) && data.categories.length) {
+      categories = data.categories;
+    }
+    if (typeof data.ownerName === "string" && data.ownerName.trim() && data.ownerName.trim().toLowerCase() !== "self") {
+      ownerName = data.ownerName.trim();
+    }
+    if (Array.isArray(data.members) && data.members.length) {
+      members = data.members.map(m => {
+        const isOwn = Boolean(m.isOwner || m.isAdmin);
+        return {
+          name: isOwn ? ownerName : String(m.name || "Member").trim(),
+          pin: String(m.pin || "").trim(),
+          limit: Number(m.limit) || 0,
+          isOwner: isOwn
+        };
+      });
+    }
+    if (Number.isFinite(Number(data.budget))) {
+      budget = Math.max(0, Number(data.budget));
+    }
+
+    saveData();
+    fillMemberDropdowns();
+    renderMembers();
+    updateDashboard();
+    setSyncStatus(`✅ Loaded from Firebase (${new Date().toLocaleTimeString("en-IN")})`);
+    alert("Firebase से डेटा सफलतापूर्वक लोड हो गया!");
+  } catch (err) {
+    setSyncStatus("❌ Firebase Load विफल: " + err.message, true);
+    alert("Firebase से डेटा लाने में समस्या आई।");
+  }
+}
+
+// =====================================
+// THEME (DAY / NIGHT MODE)
+// =====================================
+
+function applyTheme() {
+  const isDark = theme === "dark";
+  document.body.classList.toggle("dark", isDark);
+  const btn = document.getElementById("themeBtn");
+  if (btn) btn.textContent = isDark ? "☀️" : "🌙";
+}
+
+function toggleTheme() {
+  theme = theme === "dark" ? "light" : "dark";
+  localStorage.setItem(THEME_KEY, theme);
+  applyTheme();
+}
+
+// =====================================
+// STRICT PIN LOGIN & ROLE CONTROL
+// =====================================
+
+function enforceLockScreen() {
+  activeRole = "locked";
+  loggedInMember = null;
+  const screen = document.getElementById("lockScreen");
+  const input = document.getElementById("pinUnlockInput");
+  input.value = "";
+  screen.classList.add("show");
+  updateRoleUI();
+  setTimeout(() => input.focus(), 80);
+}
+
+function lockAppNow() {
+  enforceLockScreen();
+}
+
+function findMatchingMemberByPin(pin) {
+  return members.find(m => !m.isOwner && /^\d{4}$/.test(m.pin) && m.pin === pin) || null;
+}
+
+function unlockWithPin() {
+  const entered = document.getElementById("pinUnlockInput").value.trim();
+
+  if (!/^\d{4}$/.test(entered)) {
+    alert("कृपया सही 4-अंकों का PIN डालें।");
+    document.getElementById("pinUnlockInput").value = "";
+    return;
+  }
+
+  if (entered === ownerPin) {
+    activeRole = "owner";
+    loggedInMember = null;
+    document.getElementById("lockScreen").classList.remove("show");
+    updateRoleUI();
+    applyLanguage();
+    return;
+  }
+
+  const matchedMember = findMatchingMemberByPin(entered);
+  if (matchedMember) {
+    activeRole = "member";
+    loggedInMember = matchedMember;
+    document.getElementById("lockScreen").classList.remove("show");
+    updateRoleUI();
+    applyLanguage();
+    return;
+  }
+
+  alert("गलत PIN! यह PIN किसी Owner या Member से मेल नहीं खाता।");
+  document.getElementById("pinUnlockInput").value = "";
+}
+
+function updateRoleUI() {
+  const badge = document.getElementById("activeRoleBadge");
+  const incomeBtn = document.getElementById("btnAddIncome");
+  const actionGrid = document.getElementById("dashboardActionGrid");
+
+  if (activeRole === "owner") {
+    badge.textContent = ownerName;
+    badge.classList.remove("member-mode");
+    incomeBtn.style.display = "flex";
+    actionGrid.className = "action-grid-3";
+  } else if (activeRole === "member") {
+    badge.textContent = loggedInMember ? loggedInMember.name : "Member";
+    badge.classList.add("member-mode");
+    incomeBtn.style.display = "none";
+    actionGrid.className = "action-grid-2";
+  } else {
+    badge.textContent = "Locked";
+    badge.classList.add("member-mode");
+    incomeBtn.style.display = "none";
+    actionGrid.className = "action-grid-2";
+  }
+}
+
+function updateOwnerNameConfirmed() {
+  const input = document.getElementById("ownerNameInput");
+  const nextName = input.value.trim();
+  if (!nextName || nextName.toLowerCase() === "self") {
+    alert("कृपया अपना सही नाम लिखें (सिर्फ 'Self' नहीं)।");
+    return;
+  }
+
+  const oldOwnerName = ownerName;
+  ownerName = nextName;
+
+  members = members.map(m =>
+    m.isOwner ? { ...m, name: ownerName } : m
+  );
+
+  transactions = transactions.map(t =>
+    t.member === oldOwnerName ? { ...t, member: ownerName } : t
+  );
+
+  saveData();
+  updateRoleUI();
+  renderMembers();
+  fillMemberDropdowns();
+  renderAllTransactions();
+  updateDashboard();
+  alert(`आपका नाम "${ownerName}" सेव हो गया!`);
+}
+
+function changeOwnerPin() {
+  const val = document.getElementById("ownerPinInput").value.trim();
+  if (!/^\d{4}$/.test(val)) {
+    alert("कृपया ठीक 4 अंकों का नया Owner PIN डालें।");
+    return;
+  }
+  runAsOwner(() => {
+    ownerPin = val;
+    localStorage.setItem(OWNER_PIN_KEY, ownerPin);
+    document.getElementById("ownerPinInput").value = "";
+    alert("नया Owner PIN सेव हो गया!");
+  });
+}
+
+function openPinPrompt(title, desc, callback) {
+  pendingPinCallback = callback;
+  document.getElementById("pinVerifyTitle").textContent = title;
+  document.getElementById("pinVerifyDesc").textContent = desc;
+  document.getElementById("entryPinInput").value = "";
+  document.getElementById("pinVerifyModal").classList.add("show");
+  setTimeout(() => document.getElementById("entryPinInput").focus(), 60);
+}
+
+function closePinVerifyModal() {
+  pendingPinCallback = null;
+  document.getElementById("entryPinInput").value = "";
+  document.getElementById("pinVerifyModal").classList.remove("show");
+}
+
+function confirmPinAndProceed() {
+  const entered = document.getElementById("entryPinInput").value.trim();
+  const cb = pendingPinCallback;
+  if (!cb) {
+    closePinVerifyModal();
+    return;
+  }
+  const ok = cb(entered);
+  if (ok) {
+    closePinVerifyModal();
+  }
+}
+
+function runAsOwner(fn) {
+  if (activeRole === "owner") {
+    fn();
+    return;
+  }
+
+  openPinPrompt(
+    "🔑 Owner PIN ज़रूरी है",
+    "यह काम सिर्फ Owner PIN से ही हो सकता है। अपना 4-अंकों का Owner PIN डालें।",
+    (enteredPin) => {
+      if (enteredPin !== ownerPin) {
+        alert("गलत Owner PIN! अनुमति नहीं है।");
+        document.getElementById("entryPinInput").value = "";
+        return false;
+      }
+      activeRole = "owner";
+      loggedInMember = null;
+      updateRoleUI();
+      fn();
+      return true;
+    }
+  );
+}
+
+// =====================================
+// MEMBERS MANAGEMENT (ADD, EDIT LIMIT, DELETE)
+// =====================================
+
+function getMemberByName(name) {
+  return members.find(m => m.name === name);
+}
+
+function renderMembers() {
+  const listEl = document.getElementById("memberList");
+  if (!listEl) return;
+
+  listEl.innerHTML = members.map(m => {
+    const infoText = m.isOwner
+      ? "Owner Account"
+      : `PIN: ${m.pin} • Limit: ${m.limit > 0 ? money(m.limit) : "Unlimited"}`;
+
+    return `
+      <div class="category-row">
+        <div>
+          <strong>👤 ${escapeHTML(m.name)}</strong>
+          <small>${escapeHTML(infoText)}</small>
+        </div>
+        <div class="row-btns">
+          ${!m.isOwner ? `
+            <button type="button" class="edit-limit-btn" onclick="runAsOwner(() => editMemberLimitConfirmed('${escapeHTML(m.name)}'))">✏️ Limit</button>
+            <button type="button" class="del-btn" onclick="runAsOwner(() => deleteMemberConfirmed('${escapeHTML(m.name)}'))">✕</button>
+          ` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function editMemberLimitConfirmed(name) {
+  const target = getMemberByName(name);
+  if (!target || target.isOwner) return;
+
+  const raw = prompt(`${name} की नई Approved Limit (₹) लिखें (अभी: ${target.limit}):`, String(target.limit || ""));
+  if (raw === null) return;
+
+  const nextLimit = Number(raw.trim());
+  if (!Number.isFinite(nextLimit) || nextLimit <= 0) {
+    alert("कृपया 0 से बड़ी सही राशि (₹) दर्ज करें।");
+    return;
+  }
+
+  target.limit = nextLimit;
+  saveData();
+  renderMembers();
+  if (loggedInMember && loggedInMember.name === name) {
+    loggedInMember.limit = nextLimit;
+  }
+  alert(`${name} की Limit बदलकर ${money(nextLimit)} कर दी गई!`);
+}
+
+function fillMemberDropdowns() {
+  const formSelect = document.getElementById("memberSelect");
+  const filterSelect = document.getElementById("filterMember");
+  const currentFilter = filterSelect ? filterSelect.value : "all";
+
+  if (formSelect) {
+    let available;
+    if (activeRole === "member" && loggedInMember) {
+      available = [loggedInMember];
+    } else if (activeRole === "owner") {
+      available = members;
+    } else {
+      available = [];
+    }
+
+    const prevVal = formSelect.value;
+    formSelect.innerHTML = available.map(m =>
+      `<option value="${escapeHTML(m.name)}">${escapeHTML(m.name)}</option>`
+    ).join("");
+
+    if (prevVal && available.some(m => m.name === prevVal)) {
+      formSelect.value = prevVal;
+    }
+  }
+
+  if (filterSelect) {
+    filterSelect.innerHTML =
+      `<option value="all">${language === "hi" ? "सभी Members" : "All Members"}</option>` +
+      members.map(m => `<option value="${escapeHTML(m.name)}">${escapeHTML(m.name)}</option>`).join("");
+    filterSelect.value = currentFilter && (currentFilter === "all" || members.some(m => m.name === currentFilter))
+      ? currentFilter
+      : "all";
+  }
+}
+
+function addMemberConfirmed() {
+  const nameInput = document.getElementById("newMemberName");
+  const pinInput = document.getElementById("newMemberPin");
+  const limitInput = document.getElementById("newMemberLimit");
+
+  const name = nameInput.value.trim();
+  const pin = pinInput.value.trim();
+  const limit = Number(limitInput.value) || 0;
+
+  if (!name) {
+    alert("Member का नाम लिखें।");
+    return;
+  }
+  if (!/^\d{4}$/.test(pin)) {
+    alert("Member के लिए ठीक 4 अंकों का PIN डालें (जैसे 2222)।");
+    return;
+  }
+  if (pin === ownerPin) {
+    alert("Member PIN, Owner PIN से अलग होना चाहिए।");
+    return;
+  }
+  if (members.some(m => m.pin === pin)) {
+    alert("यह 4-अंकों का PIN पहले से किसी और Member को दिया जा चुका है। दूसरा PIN चुनें।");
+    return;
+  }
+  if (members.some(m => m.name.toLowerCase() === name.toLowerCase())) {
+    alert("यह Member पहले से मौजूद है।");
+    return;
+  }
+  if (limit <= 0) {
+    alert("कृपया Member की Approved Limit (₹) डालें।");
+    return;
+  }
+
+  members.push({
+    name,
+    pin,
+    limit,
+    isOwner: false
+  });
+
+  nameInput.value = "";
+  pinInput.value = "";
+  limitInput.value = "";
+
+  saveData();
+  renderMembers();
+  fillMemberDropdowns();
+  alert(`${name} को PIN और ${money(limit)} limit के साथ जोड़ दिया गया!`);
+}
+
+function deleteMemberConfirmed(name) {
+  const target = getMemberByName(name);
+  if (!target || target.isOwner) {
+    alert("Owner account नहीं हटाया जा सकता।");
+    return;
+  }
+  if (!confirm(`क्या Member "${name}" को हटाना चाहते हैं?`)) return;
+
+  members = members.filter(m => m.name !== name);
+  saveData();
+  renderMembers();
+  fillMemberDropdowns();
+}
+
+// =====================================
+// STORAGE & HELPERS
+// =====================================
+
+function isValidTransaction(t) {
+  return t &&
+    typeof t.id === "string" &&
+    ["income", "expense", "lent", "repaid"].includes(t.type) &&
+    Number.isFinite(Number(t.amount)) &&
+    Number(t.amount) > 0 &&
+    typeof t.date === "string";
+}
+
+function loadData() {
+  try {
+    const saved =
+      localStorage.getItem(DB_KEY) ||
+      localStorage.getItem("gharKharchData_v7") ||
+      localStorage.getItem("gharKharchData_v6");
+
+    if (saved) {
+      const data = JSON.parse(saved);
+      transactions = Array.isArray(data.transactions)
+        ? data.transactions.filter(isValidTransaction)
+        : [];
+
+      categories = Array.isArray(data.categories) &&
+        data.categories.every(c =>
+          c && typeof c.id === "string" &&
+          typeof c.hi === "string" &&
+          typeof c.en === "string" &&
+          typeof c.icon === "string"
+        )
+        ? data.categories
+        : defaultCategories.map(c => ({ ...c }));
+
+      if (typeof data.ownerName === "string" && data.ownerName.trim() && data.ownerName.trim().toLowerCase() !== "self") {
+        ownerName = data.ownerName.trim();
+      }
+
+      if (Array.isArray(data.members) && data.members.length) {
+        const normalized = data.members
+          .filter(m => m && typeof m.name === "string" && m.name.trim())
+          .map(m => {
+            const isOwn = Boolean(m.isOwner || m.isAdmin);
+            const cleanName = isOwn ? ownerName : m.name.trim();
+            return {
+              name: cleanName,
+              pin: typeof m.pin === "string" ? m.pin.trim() : "",
+              limit: Number.isFinite(Number(m.limit)) ? Math.max(0, Number(m.limit)) : 0,
+              isOwner: isOwn
+            };
+          });
+
+        if (!normalized.some(m => m.isOwner)) {
+          normalized.unshift({ name: ownerName, pin: "", limit: 0, isOwner: true });
+        }
+        members = normalized;
+      } else {
+        members = [{ name: ownerName, pin: "", limit: 0, isOwner: true }];
+      }
+
+      budget = Number.isFinite(Number(data.budget))
+        ? Math.max(0, Number(data.budget))
+        : 0;
+    }
+  } catch (error) {
+    console.error("Data loading error:", error);
+  }
+}
+
+function saveData() {
+  localStorage.setItem(DB_KEY, JSON.stringify({
+    transactions,
+    categories,
+    ownerName,
+    members,
+    budget
+  }));
+}
+
+function money(value) {
+  return "₹" + Number(value).toLocaleString("en-IN", {
+    maximumFractionDigits: 2
+  });
+}
+
+function today() {
+  const d = new Date();
+  const offset = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - offset).toISOString().slice(0, 10);
+}
+
+function addDaysStr(baseStr, days) {
+  const d = new Date(baseStr + "T00:00:00");
+  d.setDate(d.getDate() + days);
+  const offset = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - offset).toISOString().slice(0, 10);
+}
+
+function currentMonth() {
+  return today().slice(0, 7);
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function getAllCategories() {
+  return [...categories, ...incomeCategories];
+}
+
+function getCategory(id) {
+  return getAllCategories().find(c => c.id === id);
+}
+
+function categoryName(id) {
+  const c = getCategory(id);
+  return c ? c[language] : id;
+}
+
+function getBalanceTotals(list = transactions) {
+  let income = 0;
+  let expense = 0;
+  let lent = 0;
+  let repaid = 0;
+  let cashBalance = 0;
+  let upiBalance = 0;
+
+  list.forEach(t => {
+    const amt = Number(t.amount);
+    const mode = t.paymentMode === "upi" ? "upi" : "cash";
+    const delta = (t.type === "income" || t.type === "repaid") ? amt : -amt;
+
+    if (mode === "upi") upiBalance += delta;
+    else cashBalance += delta;
+
+    if (t.type === "income") income += amt;
+    else if (t.type === "expense") expense += amt;
+    else if (t.type === "lent") lent += amt;
+    else if (t.type === "repaid") repaid += amt;
+  });
+
+  const totalBalance = income - expense - lent + repaid;
+  const lentPending = Math.max(0, lent - repaid);
+
+  return {
+    income,
+    expense,
+    lent,
+    repaid,
+    totalBalance,
+    cashBalance,
+    upiBalance,
+    lentPending
+  };
+}
+
+function getPersonNames() {
+  const names = new Set();
+  transactions.forEach(t => {
+    if (t.person && t.person.trim()) names.add(t.person.trim());
+  });
+  return [...names].sort((a, b) => a.localeCompare(b, "hi"));
+}
+
+function refreshPersonSuggestions() {
+  const dl = document.getElementById("personSuggestions");
+  if (!dl) return;
+  dl.innerHTML = getPersonNames()
+    .map(name => `<option value="${escapeHTML(name)}"></option>`)
+    .join("");
+}
+
+function monthsBetween(startDateStr, endDateStr = today()) {
+  if (!startDateStr) return 0;
+  const s = new Date(startDateStr + "T00:00:00");
+  const e = new Date(endDateStr + "T00:00:00");
+  if (isNaN(s) || isNaN(e) || e <= s) return 0;
+  const days = Math.floor((e - s) / (1000 * 60 * 60 * 24));
+  return Math.max(0, Number((days / 30).toFixed(2)));
+}
+
+// =====================================
+// DUE REMINDER BANNER
+// =====================================
+
+function updateDueReminders() {
+  const banner = document.getElementById("dueReminderBanner");
+  if (!banner) return;
+
+  const people = buildPeopleMap();
+  const todayStr = today();
+  const soonLimit = addDaysStr(todayStr, 3);
+
+  const alerts = [];
+  Object.values(people).forEach(p => {
+    const pending = Math.max(0, p.given - p.received);
+    if (pending > 0 && p.latestDueDate) {
+      if (p.latestDueDate < todayStr) {
+        alerts.push(`${p.name} (${money(pending)} - Due: ${p.latestDueDate})`);
+      } else if (p.latestDueDate <= soonLimit) {
+        alerts.push(`${p.name} (${money(pending)} - Due soon: ${p.latestDueDate})`);
+      }
+    }
+  });
+
+  if (alerts.length) {
+    banner.style.display = "block";
+    banner.innerHTML =
+      language === "hi"
+        ? `<strong>⏰ लेन-देन वापसी याद दिलाएं:</strong> ${escapeHTML(alerts.join(" | "))}`
+        : `<strong>⏰ Due Alerts:</strong> ${escapeHTML(alerts.join(" | "))}`;
+  } else {
+    banner.style.display = "none";
+  }
+}
+
+// =====================================
+// DASHBOARD
+// =====================================
+
+function updateDashboard() {
+  const totals = getBalanceTotals();
+
+  document.getElementById("balance").textContent = money(totals.totalBalance);
+  document.getElementById("cashSummary").textContent = `Cash: ${money(totals.cashBalance)}`;
+  document.getElementById("upiSummary").textContent = `UPI/Bank: ${money(totals.upiBalance)}`;
+  document.getElementById("totalIncome").textContent = money(totals.income);
+  document.getElementById("totalExpense").textContent = money(totals.expense);
+  document.getElementById("totalLentPending").textContent = money(totals.lentPending);
+
+  updateDueReminders();
+
+  const thisMonth = currentMonth();
+  const monthExpense = transactions
+    .filter(t => t.type === "expense" && t.date.startsWith(thisMonth))
+    .reduce((sum, t) => sum + Number(t.amount), 0);
+
+  const budgetBox = document.getElementById("budgetBox");
+  if (budget > 0) {
+    budgetBox.style.display = "block";
+    const percent = Math.min(100, Math.round((monthExpense / budget) * 100));
+    document.getElementById("budgetLabel").textContent =
+      language === "hi" ? `इस माह का बजट (${percent}%)` : `Monthly Budget (${percent}%)`;
+    document.getElementById("budgetStats").textContent = `${money(monthExpense)} / ${money(budget)}`;
+
+    const fill = document.getElementById("budgetProgress");
+    fill.style.width = percent + "%";
+    fill.classList.toggle("danger", monthExpense > budget);
+  } else {
+    budgetBox.style.display = "none";
+  }
+
+  const recent = [...transactions]
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
+    .slice(0, 5);
+
+  renderTransactions(recent, "recentList", false);
+  renderAllTransactions();
+  renderPersonLedger();
+  updateReports();
+  refreshPersonSuggestions();
+}
+
+// =====================================
+// TRANSACTIONS RENDERING & FILTER
+// =====================================
+
+function renderTransactions(list, elementId, actions = true) {
+  const container = document.getElementById(elementId);
+
+  if (!list.length) {
+    container.innerHTML = `<div class="empty">${translations[language].noData}</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(t => {
+    let icon = "📦";
+    let title = "";
+    let sign = "";
+    let css = "";
+
+    if (t.type === "income" || t.type === "expense") {
+      const cat = getCategory(t.category);
+      icon = cat ? cat.icon : "📦";
+      title = categoryName(t.category);
+      sign = t.type === "income" ? "+" : "-";
+      css = t.type === "income" ? "plus" : "minus";
+    } else if (t.type === "lent") {
+      icon = "🤝";
+      const pName = t.person || (language === "hi" ? "उधार" : "Udhar");
+      title = language === "hi" ? `${pName} (उधार दिया)` : `${pName} (Lent)`;
+      sign = "-";
+      css = "lent-tag";
+    } else if (t.type === "repaid") {
+      icon = "💵";
+      const pName = t.person || (language === "hi" ? "वापसी" : "Repaid");
+      title = language === "hi" ? `${pName} (वापस मिला)` : `${pName} (Repaid)`;
+      sign = "+";
+      css = "repaid-tag";
+    }
+
+    const modeLabel = t.paymentMode === "upi" ? "UPI/Bank" : "Cash";
+    const extraMeta = [modeLabel];
+    if (t.member) extraMeta.push(`👤 ${t.member}`);
+    if (t.type === "lent") {
+      if (Number(t.interestRate) > 0) extraMeta.push(`${t.interestRate}%/माह`);
+      if (t.dueDate) extraMeta.push(`Due: ${t.dueDate}`);
+    }
+
+    const subText = [t.note || "—", t.date, ...extraMeta].join(" • ");
+
+    return `
+      <div class="transaction">
+        <div class="trans-left">
+          <div class="trans-icon">${escapeHTML(icon)}</div>
+          <div class="trans-info">
+            <strong>${escapeHTML(title)}</strong>
+            <small>${escapeHTML(subText)}</small>
+          </div>
+        </div>
+
+        <div class="trans-right">
+          <div class="trans-amount ${css}">${sign}${money(t.amount)}</div>
+          ${actions ? `
+            <div class="trans-actions">
+              <button type="button" onclick="runAsOwner(() => editTransaction('${escapeHTML(t.id)}'))">${translations[language].edit}</button>
+              <button type="button" onclick="runAsOwner(() => deleteTransactionConfirmed('${escapeHTML(t.id)}'))">${translations[language].delete}</button>
+            </div>
+          ` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderAllTransactions() {
+  const month = document.getElementById("filterMonth").value;
+  const typeFilter = document.getElementById("filterType").value;
+  const modeFilter = document.getElementById("filterMode").value;
+  const memberFilter = document.getElementById("filterMember").value;
+  const query = (document.getElementById("filterSearch").value || "").trim().toLowerCase();
+
+  const list = [...transactions]
+    .filter(t => {
+      if (month && !t.date.startsWith(month)) return false;
+      if (typeFilter !== "all" && t.type !== typeFilter) return false;
+      const mode = t.paymentMode === "upi" ? "upi" : "cash";
+      if (modeFilter !== "all" && mode !== modeFilter) return false;
+      if (memberFilter !== "all" && (t.member || "") !== memberFilter) return false;
+      if (query) {
+        const hay = `${t.person || ""} ${t.member || ""} ${t.note || ""} ${categoryName(t.category || "")}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+  renderTransactions(list, "allTransactions", true);
+}
+
+// =====================================
+// PERSON LEDGER & SUMMARY COPY
+// =====================================
+
+function buildPeopleMap() {
+  const peopleMap = {};
+
+  transactions.forEach(t => {
+    if (t.type !== "lent" && t.type !== "repaid") return;
+    const name = (t.person || "").trim() || (language === "hi" ? "अज्ञात व्यक्ति" : "Unknown");
+    if (!peopleMap[name]) {
+      peopleMap[name] = {
+        name,
+        given: 0,
+        received: 0,
+        entries: [],
+        latestDueDate: "",
+        latestInterest: 0
+      };
+    }
+
+    const amt = Number(t.amount);
+    if (t.type === "lent") {
+      peopleMap[name].given += amt;
+      if (t.dueDate && (!peopleMap[name].latestDueDate || t.dueDate > peopleMap[name].latestDueDate)) {
+        peopleMap[name].latestDueDate = t.dueDate;
+      }
+      if (Number(t.interestRate) > 0) {
+        peopleMap[name].latestInterest = Number(t.interestRate);
+      }
+    } else if (t.type === "repaid") {
+      peopleMap[name].received += amt;
+    }
+
+    peopleMap[name].entries.push(t);
+  });
+
+  return peopleMap;
+}
+
+function renderPersonLedger() {
+  const listEl = document.getElementById("personSummaryList");
+  const detailBox = document.getElementById("personDetailBox");
+  if (!listEl) return;
+
+  const peopleMap = buildPeopleMap();
+  const peopleList = Object.values(peopleMap)
+    .sort((a, b) => Math.max(0, b.given - b.received) - Math.max(0, a.given - a.received));
+
+  if (!peopleList.length) {
+    listEl.innerHTML = `<div class="empty">${translations[language].noUdhar}</div>`;
+    detailBox.style.display = "none";
+    return;
+  }
+
+  const todayStr = today();
+  const soonStr = addDaysStr(todayStr, 3);
+
+  listEl.innerHTML = peopleList.map(p => {
+    const pending = Math.max(0, p.given - p.received);
+    const isOverdue = pending > 0 && p.latestDueDate && p.latestDueDate < todayStr;
+    const isSoon = !isOverdue && pending > 0 && p.latestDueDate && p.latestDueDate <= soonStr;
+    const isSelected = currentSelectedPerson === p.name;
+
+    let badge = "";
+    if (isOverdue) badge = `<span class="badge-overdue">DUE</span>`;
+    else if (isSoon) badge = `<span class="badge-soon">SOON</span>`;
+
+    return `
+      <div class="person-card ${isSelected ? "selected" : ""}" onclick="selectPerson('${escapeHTML(p.name)}')">
+        <div>
+          <h4>${escapeHTML(p.name)}${badge}</h4>
+          <small>
+            ${language === "hi" ? "दिया" : "Given"}: ${money(p.given)} •
+            ${language === "hi" ? "वापस" : "Repaid"}: ${money(p.received)}
+            ${p.latestDueDate ? ` • Due: ${escapeHTML(p.latestDueDate)}` : ""}
+          </small>
+        </div>
+        <div style="text-align:right;">
+          <strong class="${pending > 0 ? "lent-tag" : "plus"}">${money(pending)}</strong>
+          <small>${pending > 0 ? (language === "hi" ? "बकाया" : "Pending") : (language === "hi" ? "पूरा हुआ" : "Settled")}</small>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  if (currentSelectedPerson && peopleMap[currentSelectedPerson]) {
+    renderPersonDetail(peopleMap[currentSelectedPerson]);
+  } else {
+    currentSelectedPerson = peopleList[0].name;
+    renderPersonDetail(peopleList[0]);
+  }
+}
+
+function selectPerson(name) {
+  currentSelectedPerson = name;
+  renderPersonLedger();
+}
+
+function renderPersonDetail(personObj) {
+  const detailBox = document.getElementById("personDetailBox");
+  detailBox.style.display = "block";
+
+  const pending = Math.max(0, personObj.given - personObj.received);
+  document.getElementById("selectedPersonName").textContent = personObj.name;
+  document.getElementById("selectedPersonMeta").textContent =
+    personObj.latestDueDate
+      ? (language === "hi" ? `वापसी की तारीख: ${personObj.latestDueDate}` : `Due Date: ${personObj.latestDueDate}`)
+      : (language === "hi" ? "कोई वापसी तारीख सेट नहीं" : "No due date set");
+
+  document.getElementById("pTotalGiven").textContent = money(personObj.given);
+  document.getElementById("pTotalReceived").textContent = money(personObj.received);
+  document.getElementById("pPending").textContent = money(pending);
+
+  const interestBanner = document.getElementById("pInterestInfo");
+  const lentEntries = personObj.entries.filter(e => e.type === "lent" && Number(e.interestRate) > 0);
+
+  if (lentEntries.length && pending > 0) {
+    let estInterest = 0;
+    lentEntries.forEach(e => {
+      const m = monthsBetween(e.date, today());
+      estInterest += (Number(e.amount) * Number(e.interestRate) * m) / 100;
+    });
+    const rateText = lentEntries.map(e => `${e.interestRate}%`).join(", ");
+    interestBanner.style.display = "block";
+    interestBanner.innerHTML =
+      language === "hi"
+        ? `<strong>ब्याज अनुमान (मासिक दर ${rateText}):</strong> अब तक लगभग <strong>${money(estInterest)}</strong> ब्याज बनता है (अनुमानित मूल+ब्याज: <strong>${money(pending + estInterest)}</strong>)।`
+        : `<strong>Estimated Interest (${rateText}/mo):</strong> ~<strong>${money(estInterest)}</strong> accrued so far (Est. Total: <strong>${money(pending + estInterest)}</strong>).`;
+  } else {
+    interestBanner.style.display = "none";
+  }
+
+  const sortedEntries = [...personObj.entries]
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+  renderTransactions(sortedEntries, "personHistoryList", true);
+}
+
+async function copyPersonSummary() {
+  const peopleMap = buildPeopleMap();
+  const p = peopleMap[currentSelectedPerson];
+  if (!p) return;
+
+  const pending = Math.max(0, p.given - p.received);
+  const lines = [
+    `Ghar Kharch - ${p.name} Hisab`,
+    `Total Given: ${money(p.given)}`,
+    `Total Repaid: ${money(p.received)}`,
+    `Pending: ${money(pending)}`
+  ];
+  if (p.latestDueDate) lines.push(`Due Date: ${p.latestDueDate}`);
+  if (p.latestInterest > 0) lines.push(`Interest: ${p.latestInterest}% / month`);
+
+  const text = lines.join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    alert("Summary कॉपी हो गई!");
+  } catch {
+    prompt("Summary कॉपी करें:", text);
+  }
+}
+
+// =====================================
+// ADD / EDIT TRANSACTION
+// =====================================
+
+function fillCategories(selected = "", type = document.getElementById("type").value) {
+  const select = document.getElementById("category");
+  const list = type === "income" ? incomeCategories : categories;
+
+  select.innerHTML = list.map(c => `
+    <option value="${escapeHTML(c.id)}" ${c.id === selected ? "selected" : ""}>
+      ${escapeHTML(c.icon)} ${escapeHTML(c[language])}
+    </option>
+  `).join("");
+}
+
+function toggleFormFieldsByType(type) {
+  const isUdhar = type === "lent" || type === "repaid";
+  document.getElementById("personFields").style.display = isUdhar ? "block" : "none";
+  document.getElementById("lentExtraFields").style.display = type === "lent" ? "block" : "none";
+  document.getElementById("categoryFieldWrap").style.display = isUdhar ? "none" : "block";
+
+  if (!isUdhar) fillCategories("", type);
+}
+
+function openForm(type = "expense", prefillPerson = "") {
+  if (activeRole === "locked") {
+    enforceLockScreen();
+    return;
+  }
+
+  if (type === "income" && activeRole !== "owner") {
+    alert("आमदनी की एंट्री सिर्फ Owner कर सकता है।");
+    return;
+  }
+
+  document.getElementById("transactionForm").reset();
+  document.getElementById("editId").value = "";
+
+  const typeSelect = document.getElementById("type");
+  typeSelect.options[3].disabled = activeRole !== "owner";
+  typeSelect.value = type;
+
+  document.getElementById("paymentMode").value = "cash";
+  fillMemberDropdowns();
+
+  if (activeRole === "member" && loggedInMember) {
+    document.getElementById("memberSelect").value = loggedInMember.name;
+  } else {
+    document.getElementById("memberSelect").value = ownerName;
+  }
+
+  document.getElementById("entryDate").value = today();
+  document.getElementById("personName").value = prefillPerson || "";
+  document.getElementById("interestRate").value = "";
+  document.getElementById("dueDate").value = "";
+
+  document.getElementById("formHeading").textContent =
+    language === "hi" ? "नई एंट्री" : "New Transaction";
+
+  toggleFormFieldsByType(type);
+  const modal = document.getElementById("formModal");
+  modal.classList.add("show");
+  modal.querySelector(".modal-content").scrollTop = 0;
+}
+
+function openQuickTemplate(categoryId, defaultNote) {
+  openForm("expense");
+  document.getElementById("category").value = categoryId;
+  document.getElementById("note").value = defaultNote;
+  document.getElementById("amount").focus();
+}
+
+function closeForm() {
+  document.getElementById("formModal").classList.remove("show");
+}
+
+function editTransaction(id) {
+  const t = transactions.find(x => x.id === id);
+  if (!t) return;
+
+  openForm(t.type, t.person || "");
+
+  document.getElementById("editId").value = t.id;
+  document.getElementById("type").value = t.type;
+  document.getElementById("amount").value = t.amount;
+  document.getElementById("paymentMode").value = t.paymentMode === "upi" ? "upi" : "cash";
+  document.getElementById("memberSelect").value = t.member || ownerName;
+  document.getElementById("note").value = t.note || "";
+  document.getElementById("entryDate").value = t.date;
+  document.getElementById("personName").value = t.person || "";
+  document.getElementById("interestRate").value = t.interestRate || "";
+  document.getElementById("dueDate").value = t.dueDate || "";
+
+  toggleFormFieldsByType(t.type);
+  if (t.type === "income" || t.type === "expense") {
+    fillCategories(t.category, t.type);
+  }
+
+  document.getElementById("formHeading").textContent =
+    language === "hi" ? "एंट्री बदलें" : "Edit Transaction";
+}
+
+function commitTransaction(payload, editId = "") {
+  if (editId) {
+    const index = transactions.findIndex(t => t.id === editId);
+    if (index !== -1) {
+      transactions[index] = { ...transactions[index], ...payload };
+    }
+  } else {
+    transactions.push({
+      id: Date.now().toString() + Math.random().toString(36).slice(2, 7),
+      ...payload
+    });
+  }
+
+  saveData();
+  updateDashboard();
+}
+
+document.getElementById("type").addEventListener("change", function () {
+  if (this.value === "income" && activeRole !== "owner") {
+    alert("Member केवल खर्च या लेन-देन की एंट्री कर सकते हैं।");
+    this.value = "expense";
+  }
+  toggleFormFieldsByType(this.value);
+});
+
+document.getElementById("transactionForm")
+  .addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    if (activeRole === "locked") {
+      enforceLockScreen();
+      return;
+    }
+
+    const id = document.getElementById("editId").value;
+    const type = document.getElementById("type").value;
+    const amount = Number(document.getElementById("amount").value);
+    const paymentMode = document.getElementById("paymentMode").value === "upi" ? "upi" : "cash";
+    const memberName = (activeRole === "member" && loggedInMember)
+      ? loggedInMember.name
+      : (document.getElementById("memberSelect").value || ownerName);
+    const date = document.getElementById("entryDate").value;
+    const note = document.getElementById("note").value.trim();
+
+    if (type === "income" && activeRole !== "owner") {
+      alert("आमदनी की एंट्री सिर्फ Owner कर सकता है।");
+      return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      alert("सही राशि दर्ज करें।");
+      return;
+    }
+
+    if (!date) {
+      alert("तारीख चुनें।");
+      return;
+    }
+
+    let category = "";
+    let person = "";
+    let interestRate = 0;
+    let dueDate = "";
+
+    if (type === "lent" || type === "repaid") {
+      person = document.getElementById("personName").value.trim();
+      if (!person) {
+        alert("कृपया व्यक्ति का नाम लिखें (जैसे Rohan)।");
+        return;
+      }
+      if (type === "lent") {
+        interestRate = Number(document.getElementById("interestRate").value) || 0;
+        dueDate = document.getElementById("dueDate").value || "";
+      }
+      currentSelectedPerson = person;
+    } else {
+      category = document.getElementById("category").value;
+      const validList = type === "income" ? incomeCategories : categories;
+      if (!validList.some(c => c.id === category)) {
+        alert("सही कैटेगरी चुनें।");
+        return;
+      }
+    }
+
+    const memberObj = getMemberByName(memberName);
+
+    if (memberObj && !memberObj.isOwner && memberObj.limit > 0 && amount > memberObj.limit) {
+      alert(`अस्वीकृत: ${memberObj.name} की Approved Limit ${money(memberObj.limit)} है।`);
+      return;
+    }
+
+    const payload = {
+      type,
+      amount,
+      paymentMode,
+      member: memberName,
+      category,
+      person,
+      interestRate,
+      dueDate,
+      date,
+      note
+    };
+
+    const isMemberEntry = memberObj && !memberObj.isOwner;
+    const promptTitle = isMemberEntry ? `🔐 ${memberObj.name} PIN` : "🔑 Owner PIN";
+    const promptDesc = isMemberEntry
+      ? `${memberObj.name} अपना 4-अंकों का PIN डालें।`
+      : "एंट्री सेव करने के लिए अपना Owner PIN डालें।";
+
+    openPinPrompt(promptTitle, promptDesc, (enteredPin) => {
+      const validMemberPin = isMemberEntry && /^\d{4}$/.test(memberObj.pin) && enteredPin === memberObj.pin;
+      const validOwnerPin = enteredPin === ownerPin;
+
+      if (!validMemberPin && !validOwnerPin) {
+        alert("गलत PIN! एंट्री सेव नहीं हुई।");
+        document.getElementById("entryPinInput").value = "";
+        return false;
+      }
+
+      commitTransaction(payload, id);
+      closeForm();
+      return true;
+    });
+  });
+
+function deleteTransactionConfirmed(id) {
+  if (!confirm("क्या आप यह एंट्री Delete करना चाहते हैं?")) return;
+  transactions = transactions.filter(t => t.id !== id);
+  saveData();
+  updateDashboard();
+}
+
+// =====================================
+// NAVIGATION, REPORTS, CSV, BUDGET & BACKUP
+// =====================================
+
+function showPage(page, button) {
+  if (activeRole === "locked") {
+    enforceLockScreen();
+    return;
+  }
+
+  if (page === "settings") {
+    runAsOwner(() => {
+      openPageDirectly("settings");
+    });
+    return;
+  }
+  openPageDirectly(page, button);
+}
+
+function openPageDirectly(page, button) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+
+  if (button) {
+    button.classList.add("active");
+  } else {
+    const pages = ["dashboard", "transactions", "udhar", "reports", "settings"];
+    const index = pages.indexOf(page);
+    document.querySelectorAll(".nav-item")[index]?.classList.add("active");
+  }
+
+  if (page === "settings") {
+    document.getElementById("ownerNameInput").value = ownerName;
+    document.getElementById("budgetInput").value = budget || "";
+    renderCategories();
+    renderMembers();
+  }
+  if (page === "udhar") renderPersonLedger();
+  if (page === "reports") updateReports();
+  if (page === "transactions") {
+    fillMemberDropdowns();
+    renderAllTransactions();
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateReports() {
+  const month = document.getElementById("reportMonth").value || currentMonth();
+  const list = transactions.filter(t => t.date.startsWith(month));
+  const totals = getBalanceTotals(list);
+
+  document.getElementById("reportIncome").textContent = money(totals.income);
+  document.getElementById("reportExpense").textContent = money(totals.expense);
+  document.getElementById("reportSaving").textContent = money(totals.income - totals.expense);
+
+  const groups = {};
+  list.filter(t => t.type === "expense").forEach(t => {
+    groups[t.category] = (groups[t.category] || 0) + Number(t.amount);
+  });
+
+  const entries = Object.entries(groups).sort((a, b) => b[1] - a[1]);
+
+  document.getElementById("categoryReport").innerHTML =
+    entries.length
+      ? entries.map(([id, amount]) => `
+          <div class="category-report-row">
+            <span>${escapeHTML(categoryName(id))}</span>
+            <strong>${money(amount)}</strong>
+          </div>
+        `).join("")
+      : `<div class="empty">${translations[language].noData}</div>`;
+}
+
+function exportCSV() {
+  const escapeCSV = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const headers = ["Date", "Type", "Category/Person", "Member", "Mode", "Amount", "Interest(%)", "DueDate", "Note"];
+  const rows = [...transactions]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map(t => {
+      const catOrPerson = (t.type === "lent" || t.type === "repaid")
+        ? (t.person || "")
+        : categoryName(t.category);
+      return [
+        t.date,
+        t.type,
+        catOrPerson,
+        t.member || "",
+        t.paymentMode === "upi" ? "UPI/Bank" : "Cash",
+        Number(t.amount),
+        t.interestRate || 0,
+        t.dueDate || "",
+        t.note || ""
+      ].map(escapeCSV).join(",");
+    });
+
+  const csvContent = [headers.map(escapeCSV).join(","), ...rows].join("\n");
+  const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Ghar-Kharch-${today()}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function saveBudgetConfirmed() {
+  const value = Number(document.getElementById("budgetInput").value);
+  if (!Number.isFinite(value) || value < 0) {
+    alert("सही बजट दर्ज करें।");
+    return;
+  }
+  budget = value;
+  saveData();
+  updateDashboard();
+  alert("Budget सेव हो गया!");
+}
+
+function renderCategories() {
+  document.getElementById("categoryList").innerHTML =
+    categories.map(c => `
+      <div class="category-row">
+        <span>${escapeHTML(c.icon)} ${escapeHTML(c[language])}</span>
+        <button type="button" class="del-btn" onclick="runAsOwner(() => deleteCategoryConfirmed('${escapeHTML(c.id)}'))">✕</button>
+      </div>
+    `).join("");
+}
+
+function addCategoryConfirmed() {
+  const input = document.getElementById("newCategory");
+  const iconSelect = document.getElementById("newCategoryIcon");
+  const name = input.value.trim();
+  const icon = iconSelect ? iconSelect.value : "📦";
+
+  if (!name) {
+    alert("कैटेगरी का नाम लिखें।");
+    return;
+  }
+
+  if (categories.some(c =>
+    c.hi.toLowerCase() === name.toLowerCase() ||
+    c.en.toLowerCase() === name.toLowerCase()
+  )) {
+    alert("यह कैटेगरी पहले से मौजूद है।");
+    return;
+  }
+
+  categories.push({
+    id: "custom_" + Date.now(),
+    hi: name,
+    en: name,
+    icon
+  });
+
+  input.value = "";
+  saveData();
+  renderCategories();
+  fillCategories();
+}
+
+function deleteCategoryConfirmed(id) {
+  if (transactions.some(t => t.category === id)) {
+    alert("इस कैटेगरी में एंट्री मौजूद है। पहले उन एंट्री को बदलें या हटाएं।");
+    return;
+  }
+
+  if (!confirm("क्या इस कैटेगरी को हटाना चाहते हैं?")) return;
+  categories = categories.filter(c => c.id !== id);
+  saveData();
+  renderCategories();
+  fillCategories();
+}
+
+function exportData() {
+  const backup = {
+    app: "GharKharch",
+    version: 8,
+    exportedAt: new Date().toISOString(),
+    transactions,
+    categories,
+    ownerName,
+    members,
+    budget
+  };
+
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Ghar-Kharch-Backup-${today()}.json`;
+  a.click();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+document.getElementById("importFile").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  try {
+    const data = JSON.parse(await file.text());
+
+    const validCategories =
+      Array.isArray(data.categories) &&
+      data.categories.every(c =>
+        c && typeof c.id === "string" &&
+        typeof c.hi === "string" &&
+        typeof c.en === "string" &&
+        typeof c.icon === "string"
+      );
+
+    const validTransactions =
+      Array.isArray(data.transactions) &&
+      data.transactions.every(isValidTransaction);
+
+    const validBudget =
+      Number.isFinite(Number(data.budget)) &&
+      Number(data.budget) >= 0;
+
+    if (
+      data.app !== "GharKharch" ||
+      ![1, 2, 3, 4, 5, 6, 7, 8].includes(data.version) ||
+      !validCategories ||
+      !validTransactions ||
+      !validBudget
+    ) {
+      throw new Error("Invalid backup file");
+    }
+
+    if (!confirm("Restore करने से वर्तमान डेटा बदल जाएगा। जारी रखें?")) return;
+
+    transactions = data.transactions;
+    categories = data.categories;
+    if (typeof data.ownerName === "string" && data.ownerName.trim() && data.ownerName.trim().toLowerCase() !== "self") {
+      ownerName = data.ownerName.trim();
+    }
+    if (Array.isArray(data.members) && data.members.length) {
+      members = data.members.map(m => {
+        const isOwn = Boolean(m.isOwner || m.isAdmin);
+        return {
+          name: isOwn ? ownerName : String(m.name || "Member").trim(),
+          pin: String(m.pin || "").trim(),
+          limit: Number(m.limit) || 0,
+          isOwner: isOwn
+        };
+      });
+      if (!members.some(m => m.isOwner)) {
+        members.unshift({ name: ownerName, pin: "", limit: 0, isOwner: true });
+      }
+    }
+    budget = Number(data.budget);
+
+    saveData();
+    fillMemberDropdowns();
+    renderMembers();
+    updateDashboard();
+    alert("Backup सफलतापूर्वक Restore हुआ!");
+  } catch (error) {
+    alert("Backup फाइल सही नहीं है।");
+  }
+
+  e.target.value = "";
+});
+
+function clearDataConfirmed() {
+  const answer = confirm(
+    "सावधान! सभी Transactions, Len-Den Entries, Members, Categories और Budget मिट जाएंगे। क्या आप जारी रखना चाहते हैं?"
+  );
+  if (!answer) return;
+
+  const second = prompt("पक्का करने के लिए DELETE लिखें:");
+  if (second !== "DELETE") return;
+
+  transactions = [];
+  categories = defaultCategories.map(c => ({ ...c }));
+  members = [{ name: ownerName, pin: "", limit: 0, isOwner: true }];
+  budget = 0;
+  currentSelectedPerson = "";
+
+  saveData();
+  fillMemberDropdowns();
+  renderMembers();
+  updateDashboard();
+  renderCategories();
+  alert("सारा डेटा मिटा दिया गया।");
+}
+
+function applyLanguage() {
+  document.documentElement.lang = language;
+
+  document.getElementById("dateText").textContent =
+    new Date().toLocaleDateString(
+      language === "hi" ? "hi-IN" : "en-IN",
+      { day: "numeric", month: "long", year: "numeric" }
+    );
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if (translations[language][key]) {
+      el.textContent = translations[language][key];
+    }
+  });
+
+  document.getElementById("langBtn").textContent =
+    language === "hi" ? "EN" : "हिं";
+
+  const typeSelect = document.getElementById("type");
+  typeSelect.options[0].text = translations[language].expenseType;
+  typeSelect.options[1].text = translations[language].lentType;
+  typeSelect.options[2].text = translations[language].repaidType;
+  typeSelect.options[3].text = activeRole === "owner"
+    ? translations[language].incomeType
+    : `${translations[language].incomeType} (Owner Only)`;
+
+  fillCategories(document.getElementById("category").value, typeSelect.value);
+  fillMemberDropdowns();
+  updateDashboard();
+  renderCategories();
+  renderMembers();
+}
+
+document.getElementById("langBtn").addEventListener("click", () => {
+  language = language === "hi" ? "en" : "hi";
+  localStorage.setItem(LANG_KEY, language);
+  applyLanguage();
+});
+
+document.getElementById("pinUnlockInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    unlockWithPin();
+  }
+});
+
+document.getElementById("filterMonth").value = currentMonth();
+document.getElementById("reportMonth").value = currentMonth();
+
+document.getElementById("filterMonth").addEventListener("change", renderAllTransactions);
+document.getElementById("filterType").addEventListener("change", renderAllTransactions);
+document.getElementById("filterMode").addEventListener("change", renderAllTransactions);
+document.getElementById("filterMember").addEventListener("change", renderAllTransactions);
+document.getElementById("filterSearch").addEventListener("input", renderAllTransactions);
+document.getElementById("reportMonth").addEventListener("change", updateReports);
+
+document.getElementById("formModal").addEventListener("click", e => {
+  if (e.target.id === "formModal") closeForm();
+});
+
+document.getElementById("pinVerifyModal").addEventListener("click", e => {
+  if (e.target.id === "pinVerifyModal") closePinVerifyModal();
+});
+
+function initApp() {
+  loadData();
+  applyTheme();
+  applyLanguage();
+  updateDashboard();
+  enforceLockScreen();
+}
+
+initApp();
+</script>
+</body>
+</html>
