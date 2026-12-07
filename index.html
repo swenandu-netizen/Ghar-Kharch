@@ -1137,7 +1137,7 @@
 
       <div class="setting-card">
         <h3>☁️ Firebase Realtime Sync (day-9bb17)</h3>
-        <p class="helper-note">एंट्री या बदलाव होने पर तुरंत Firebase में सेव होता है और हर कुछ सेकंड में क्लाउड से ताज़ा डेटा भी चेक होता है।</p>
+        <p class="helper-note">एंट्री या delete होने पर तुरंत Firebase में सेव होता है और हर कुछ सेकंड में क्लाउड से ताज़ा डेटा भी चेक होता है।</p>
         <div class="two-col">
           <button type="button" class="primary-btn" onclick="runAsOwner(() => syncToFirebase(false))">☁️ अभी भेजें</button>
           <button type="button" class="secondary-btn" onclick="runAsOwner(() => syncFromFirebase(false, true))">📥 अभी लाएं</button>
@@ -1317,7 +1317,7 @@
 const FIREBASE_DB_URL = "https://day-9bb17-default-rtdb.asia-southeast1.firebasedatabase.app";
 const FIREBASE_NODE = "gharKharchData";
 
-const DB_KEY = "gharKharchData_v10";
+const DB_KEY = "gharKharchData_v11";
 const LANG_KEY = "gharKharchLanguage_v1";
 const THEME_KEY = "gharKharchTheme_v1";
 const OWNER_PIN_KEY = "gharKharchOwnerPin_v1";
@@ -1495,7 +1495,7 @@ function scheduleAutoSync() {
   clearTimeout(syncTimer);
   syncTimer = setTimeout(() => {
     syncToFirebase(true);
-  }, 250);
+  }, 200);
 }
 
 async function syncToFirebase(silent = true) {
@@ -1507,7 +1507,7 @@ async function syncToFirebase(silent = true) {
     lastUpdatedAt = stamp;
     const payload = {
       updatedAt: stamp,
-      transactions,
+      transactions: Array.isArray(transactions) ? transactions : [],
       categories,
       ownerName,
       members,
@@ -1531,9 +1531,10 @@ function applyRemoteData(data) {
   if (typeof data.updatedAt === "string") {
     lastUpdatedAt = data.updatedAt;
   }
-  if (Array.isArray(data.transactions)) {
-    transactions = data.transactions.filter(isValidTransaction);
-  }
+  transactions = Array.isArray(data.transactions)
+    ? data.transactions.filter(isValidTransaction)
+    : [];
+
   if (Array.isArray(data.categories) && data.categories.length) {
     categories = data.categories;
   }
@@ -1580,7 +1581,10 @@ async function syncFromFirebase(silent = true, forceOverwrite = false) {
       return;
     }
 
-    if (!forceOverwrite && data.updatedAt && data.updatedAt === lastUpdatedAt) {
+    const remoteTxCount = Array.isArray(data.transactions) ? data.transactions.length : 0;
+    const sameTxCount = remoteTxCount === transactions.length;
+
+    if (!forceOverwrite && data.updatedAt && data.updatedAt === lastUpdatedAt && sameTxCount) {
       return;
     }
 
@@ -1606,7 +1610,7 @@ function startLivePolling() {
     if (activeRole !== "locked") {
       syncFromFirebase(true, false);
     }
-  }, 5000);
+  }, 4000);
 }
 
 function applyTheme() {
@@ -1965,8 +1969,8 @@ function loadData() {
   try {
     const saved =
       localStorage.getItem(DB_KEY) ||
-      localStorage.getItem("gharKharchData_v9") ||
-      localStorage.getItem("gharKharchData_v8");
+      localStorage.getItem("gharKharchData_v10") ||
+      localStorage.getItem("gharKharchData_v9");
 
     if (saved) {
       const data = JSON.parse(saved);
@@ -2564,7 +2568,7 @@ function editTransaction(id) {
     language === "hi" ? "एंट्री बदलें" : "Edit Transaction";
 }
 
-function commitTransaction(payload, editId = "") {
+async function commitTransaction(payload, editId = "") {
   if (editId) {
     const index = transactions.findIndex(t => t.id === editId);
     if (index !== -1) {
@@ -2577,8 +2581,9 @@ function commitTransaction(payload, editId = "") {
     });
   }
 
-  saveData(true);
+  saveData(false);
   updateDashboard();
+  await syncToFirebase(true);
 }
 
 document.getElementById("type").addEventListener("change", function () {
@@ -2690,11 +2695,12 @@ document.getElementById("transactionForm")
     });
   });
 
-function deleteTransactionConfirmed(id) {
+async function deleteTransactionConfirmed(id) {
   if (!confirm("क्या आप यह एंट्री Delete करना चाहते हैं?")) return;
   transactions = transactions.filter(t => t.id !== id);
-  saveData(true);
+  saveData(false);
   updateDashboard();
+  await syncToFirebase(true);
 }
 
 function showPage(page, button) {
@@ -2871,7 +2877,7 @@ function deleteCategoryConfirmed(id) {
 function exportData() {
   const backup = {
     app: "GharKharch",
-    version: 10,
+    version: 11,
     exportedAt: new Date().toISOString(),
     transactions,
     categories,
@@ -2916,7 +2922,7 @@ document.getElementById("importFile").addEventListener("change", async e => {
 
     if (
       data.app !== "GharKharch" ||
-      ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(data.version) ||
+      ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(data.version) ||
       !validCategories ||
       !validTransactions ||
       !validBudget
@@ -2959,7 +2965,7 @@ document.getElementById("importFile").addEventListener("change", async e => {
   e.target.value = "";
 });
 
-function clearDataConfirmed() {
+async function clearDataConfirmed() {
   const answer = confirm(
     "सावधान! सभी Transactions, Len-Den Entries, Members, Categories और Budget मिट जाएंगे। क्या आप जारी रखना चाहते हैं?"
   );
@@ -2974,12 +2980,11 @@ function clearDataConfirmed() {
   budget = 0;
   currentSelectedPerson = "";
 
-  saveData(true);
-  fillMemberDropdowns();
-  renderMembers();
+  saveData(false);
   updateDashboard();
   renderCategories();
-  alert("सारा डेटा मिटा दिया गया।");
+  await syncToFirebase(true);
+  alert("सारा डेटा मिटा दिया गया और Firebase भी अपडेट हो गया।");
 }
 
 function applyLanguage() {
