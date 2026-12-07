@@ -1154,7 +1154,7 @@
 
       <div class="setting-card">
         <h3>🔑 Owner PIN बदलें</h3>
-        <p class="helper-note">यह आपका मुख्य PIN है। (शुरुआती PIN: 1234)</p>
+        <p class="helper-note">यह आपका मुख्य PIN है। (शुरुआती PIN: 4511)</p>
         <input type="password" id="ownerPinInput" class="input" inputmode="numeric" maxlength="4" placeholder="नया 4-अंकों का Owner PIN" autocomplete="off">
         <button type="button" class="primary-btn" onclick="changeOwnerPin()">Owner PIN सेव करें</button>
       </div>
@@ -1464,7 +1464,7 @@ let budget = 0;
 let language = localStorage.getItem(LANG_KEY) || "hi";
 let theme = localStorage.getItem(THEME_KEY) || "light";
 let currentSelectedPerson = "";
-let ownerPin = localStorage.getItem(OWNER_PIN_KEY) || "1234";
+let ownerPin = localStorage.getItem(OWNER_PIN_KEY) || "4511";
 let activeRole = "locked";
 let loggedInMember = null;
 let pendingPinCallback = null;
