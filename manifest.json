@@ -1,17 +1,19 @@
 {
   "name": "Ghar Kharch",
   "short_name": "Ghar Kharch",
+  "id": "/Ghar-Kharch/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F3F6F8",
   "theme_color": "#142D3B",
+  "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-      "sizes": "192x192",
+      "src": "./gk_icon.png",
+      "sizes": "192x192 512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
