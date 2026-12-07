@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#142d3b">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Ghar Kharch</title>
   <style>
     * {
@@ -704,6 +705,7 @@
       color: var(--green);
       margin-top: 8px;
       min-height: 16px;
+      word-break: break-word;
     }
 
     .page > label,
@@ -1140,11 +1142,11 @@
       <h2 data-i18n="settings">सेटिंग (सिर्फ Owner)</h2>
 
       <div class="setting-card">
-        <h3>☁️ Firebase Realtime Database Sync</h3>
-        <p class="helper-note">कोड में अपना Firebase Realtime Database URL सेट करें। डेटा लोकल के साथ क्लाउड पर भी भेजा और लाया जा सकेगा।</p>
+        <h3>☁️ Firebase Auto-Sync (day-9bb17)</h3>
+        <p class="helper-note">एंट्री या बदलाव होने पर डेटा अपने आप Firebase में भेजा जाता है। ज़रूरत पड़ने पर मैनुअल Push/Pull भी कर सकते हैं।</p>
         <div class="two-col">
-          <button type="button" class="primary-btn" onclick="runAsOwner(() => syncToFirebase())">☁️ Firebase में भेजें</button>
-          <button type="button" class="secondary-btn" onclick="runAsOwner(() => syncFromFirebase())">📥 Firebase से लाएं</button>
+          <button type="button" class="primary-btn" onclick="runAsOwner(() => syncToFirebase(false))">☁️ अभी भेजें</button>
+          <button type="button" class="secondary-btn" onclick="runAsOwner(() => syncFromFirebase(false, true))">📥 अभी लाएं</button>
         </div>
         <div id="firebaseSyncStatus" class="sync-status"></div>
       </div>
@@ -1320,11 +1322,10 @@
 <script>
 "use strict";
 
-// यहाँ अपना Firebase Realtime Database URL डालें (अंत में / न लगाएं)
 const FIREBASE_DB_URL = "https://day-9bb17-default-rtdb.asia-southeast1.firebasedatabase.app";
 const FIREBASE_NODE = "gharKharchData";
 
-const DB_KEY = "gharKharchData_v8";
+const DB_KEY = "gharKharchData_v9";
 const LANG_KEY = "gharKharchLanguage_v1";
 const THEME_KEY = "gharKharchTheme_v1";
 const OWNER_PIN_KEY = "gharKharchOwnerPin_v1";
@@ -1475,9 +1476,60 @@ let ownerPin = localStorage.getItem(OWNER_PIN_KEY) || "1234";
 let activeRole = "locked";
 let loggedInMember = null;
 let pendingPinCallback = null;
+let syncTimer = null;
 
 // =====================================
-// FIREBASE SYNC (REST API)
+// SINGLE-FILE PWA SETUP
+// =====================================
+
+function registerSingleFilePWA() {
+  try {
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#142D3B"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="68">🏠</text></svg>`;
+    const iconUrl = "data:image/svg+xml," + encodeURIComponent(iconSvg);
+
+    const manifest = {
+      name: "Ghar Kharch",
+      short_name: "Ghar Kharch",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#F3F6F8",
+      theme_color: "#142D3B",
+      icons: [{ src: iconUrl, sizes: "128x128", type: "image/svg+xml" }]
+    };
+
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    const manifestLink = document.createElement("link");
+    manifestLink.rel = "manifest";
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      const swCode = `
+        const CACHE_NAME = "ghar-kharch-pwa-v1";
+        self.addEventListener("install", e => {
+          self.skipWaiting();
+        });
+        self.addEventListener("activate", e => {
+          e.waitUntil(self.clients.claim());
+        });
+        self.addEventListener("fetch", e => {
+          if (e.request.method !== "GET") return;
+          e.respondWith(
+            fetch(e.request).catch(() => caches.match(e.request))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+  } catch (e) {
+    console.warn("PWA setup skipped:", e);
+  }
+}
+
+// =====================================
+// FIREBASE AUTO-SYNC (REST API)
 // =====================================
 
 function setSyncStatus(msg, isErr = false) {
@@ -1493,13 +1545,20 @@ function getFirebaseEndpoint() {
   return `${clean}/${FIREBASE_NODE}.json`;
 }
 
-async function syncToFirebase() {
+function scheduleAutoSync() {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    syncToFirebase(true);
+  }, 400);
+}
+
+async function syncToFirebase(silent = true) {
   const url = getFirebaseEndpoint();
   if (!url) {
-    alert("पहले कोड में FIREBASE_DB_URL सेट करें।");
+    if (!silent) alert("पहले कोड में FIREBASE_DB_URL सेट करें।");
     return;
   }
-  setSyncStatus("Firebase में डेटा भेजा जा रहा है...");
+  if (!silent) setSyncStatus("Firebase में डेटा भेजा जा रहा है...");
   try {
     const payload = {
       updatedAt: new Date().toISOString(),
@@ -1515,68 +1574,86 @@ async function syncToFirebase() {
       body: JSON.stringify(payload)
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
-    setSyncStatus(`✅ Synced to Firebase (${new Date().toLocaleTimeString("en-IN")})`);
-    alert("डेटा Firebase में सेव हो गया!");
+    setSyncStatus(`✅ Auto-Synced (${new Date().toLocaleTimeString("en-IN")})`);
+    if (!silent) alert("डेटा Firebase में सेव हो गया!");
   } catch (err) {
     setSyncStatus("❌ Firebase Sync विफल: " + err.message, true);
-    alert("Firebase में डेटा भेजने में समस्या आई। URL और Database Rules जांचें।");
+    if (!silent) alert("Firebase में डेटा भेजने में समस्या आई। URL और Database Rules जांचें।");
   }
 }
 
-async function syncFromFirebase() {
+function applyRemoteData(data) {
+  if (Array.isArray(data.transactions)) {
+    transactions = data.transactions.filter(isValidTransaction);
+  }
+  if (Array.isArray(data.categories) && data.categories.length) {
+    categories = data.categories;
+  }
+  if (typeof data.ownerName === "string" && data.ownerName.trim() && data.ownerName.trim().toLowerCase() !== "self") {
+    ownerName = data.ownerName.trim();
+  }
+  if (Array.isArray(data.members) && data.members.length) {
+    members = data.members.map(m => {
+      const isOwn = Boolean(m.isOwner || m.isAdmin);
+      return {
+        name: isOwn ? ownerName : String(m.name || "Member").trim(),
+        pin: String(m.pin || "").trim(),
+        limit: Number(m.limit) || 0,
+        isOwner: isOwn
+      };
+    });
+    if (!members.some(m => m.isOwner)) {
+      members.unshift({ name: ownerName, pin: "", limit: 0, isOwner: true });
+    }
+  }
+  if (Number.isFinite(Number(data.budget))) {
+    budget = Math.max(0, Number(data.budget));
+  }
+
+  saveData(false);
+  updateRoleUI();
+  fillMemberDropdowns();
+  renderMembers();
+  renderCategories();
+  updateDashboard();
+}
+
+async function syncFromFirebase(silent = true, forceOverwrite = false) {
   const url = getFirebaseEndpoint();
   if (!url) {
-    alert("पहले कोड में FIREBASE_DB_URL सेट करें।");
+    if (!silent) alert("पहले कोड में FIREBASE_DB_URL सेट करें।");
     return;
   }
-  setSyncStatus("Firebase से डेटा लाया जा रहा है...");
+  if (!silent) setSyncStatus("Firebase से डेटा लाया जा रहा है...");
   try {
     const res = await fetch(url);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     if (!data || typeof data !== "object") {
       setSyncStatus("Firebase पर अभी कोई डेटा नहीं मिला।");
-      alert("Firebase पर कोई डेटा नहीं मिला।");
-      return;
-    }
-    if (!confirm("Firebase से डेटा लाने पर वर्तमान लोकल डेटा बदल जाएगा। जारी रखें?")) {
-      setSyncStatus("");
+      if (!silent) alert("Firebase पर कोई डेटा नहीं मिला।");
       return;
     }
 
-    if (Array.isArray(data.transactions)) {
-      transactions = data.transactions.filter(isValidTransaction);
-    }
-    if (Array.isArray(data.categories) && data.categories.length) {
-      categories = data.categories;
-    }
-    if (typeof data.ownerName === "string" && data.ownerName.trim() && data.ownerName.trim().toLowerCase() !== "self") {
-      ownerName = data.ownerName.trim();
-    }
-    if (Array.isArray(data.members) && data.members.length) {
-      members = data.members.map(m => {
-        const isOwn = Boolean(m.isOwner || m.isAdmin);
-        return {
-          name: isOwn ? ownerName : String(m.name || "Member").trim(),
-          pin: String(m.pin || "").trim(),
-          limit: Number(m.limit) || 0,
-          isOwner: isOwn
-        };
-      });
-    }
-    if (Number.isFinite(Number(data.budget))) {
-      budget = Math.max(0, Number(data.budget));
+    const hasLocalEntries = transactions.length > 0 || members.length > 1;
+    if (!forceOverwrite && hasLocalEntries) {
+      setSyncStatus(`☁️ Firebase ready (${new Date().toLocaleTimeString("en-IN")})`);
+      return;
     }
 
-    saveData();
-    fillMemberDropdowns();
-    renderMembers();
-    updateDashboard();
-    setSyncStatus(`✅ Loaded from Firebase (${new Date().toLocaleTimeString("en-IN")})`);
-    alert("Firebase से डेटा सफलतापूर्वक लोड हो गया!");
+    if (!silent && hasLocalEntries) {
+      if (!confirm("Firebase से डेटा लाने पर वर्तमान लोकल डेटा बदल जाएगा। जारी रखें?")) {
+        setSyncStatus("");
+        return;
+      }
+    }
+
+    applyRemoteData(data);
+    setSyncStatus(`✅ Synced from Firebase (${new Date().toLocaleTimeString("en-IN")})`);
+    if (!silent) alert("Firebase से डेटा सफलतापूर्वक लोड हो गया!");
   } catch (err) {
     setSyncStatus("❌ Firebase Load विफल: " + err.message, true);
-    alert("Firebase से डेटा लाने में समस्या आई।");
+    if (!silent) alert("Firebase से डेटा लाने में समस्या आई।");
   }
 }
 
@@ -1635,6 +1712,7 @@ function unlockWithPin() {
     document.getElementById("lockScreen").classList.remove("show");
     updateRoleUI();
     applyLanguage();
+    syncFromFirebase(true, false);
     return;
   }
 
@@ -1645,6 +1723,7 @@ function unlockWithPin() {
     document.getElementById("lockScreen").classList.remove("show");
     updateRoleUI();
     applyLanguage();
+    syncFromFirebase(true, false);
     return;
   }
 
@@ -1694,7 +1773,7 @@ function updateOwnerNameConfirmed() {
     t.member === oldOwnerName ? { ...t, member: ownerName } : t
   );
 
-  saveData();
+  saveData(true);
   updateRoleUI();
   renderMembers();
   fillMemberDropdowns();
@@ -1817,7 +1896,7 @@ function editMemberLimitConfirmed(name) {
   }
 
   target.limit = nextLimit;
-  saveData();
+  saveData(true);
   renderMembers();
   if (loggedInMember && loggedInMember.name === name) {
     loggedInMember.limit = nextLimit;
@@ -1905,7 +1984,7 @@ function addMemberConfirmed() {
   pinInput.value = "";
   limitInput.value = "";
 
-  saveData();
+  saveData(true);
   renderMembers();
   fillMemberDropdowns();
   alert(`${name} को PIN और ${money(limit)} limit के साथ जोड़ दिया गया!`);
@@ -1920,7 +1999,7 @@ function deleteMemberConfirmed(name) {
   if (!confirm(`क्या Member "${name}" को हटाना चाहते हैं?`)) return;
 
   members = members.filter(m => m.name !== name);
-  saveData();
+  saveData(true);
   renderMembers();
   fillMemberDropdowns();
 }
@@ -1942,6 +2021,7 @@ function loadData() {
   try {
     const saved =
       localStorage.getItem(DB_KEY) ||
+      localStorage.getItem("gharKharchData_v8") ||
       localStorage.getItem("gharKharchData_v7") ||
       localStorage.getItem("gharKharchData_v6");
 
@@ -1996,7 +2076,7 @@ function loadData() {
   }
 }
 
-function saveData() {
+function saveData(autoSync = true) {
   localStorage.setItem(DB_KEY, JSON.stringify({
     transactions,
     categories,
@@ -2004,6 +2084,9 @@ function saveData() {
     members,
     budget
   }));
+  if (autoSync) {
+    scheduleAutoSync();
+  }
 }
 
 function money(value) {
@@ -2571,7 +2654,7 @@ function commitTransaction(payload, editId = "") {
     });
   }
 
-  saveData();
+  saveData(true);
   updateDashboard();
 }
 
@@ -2687,7 +2770,7 @@ document.getElementById("transactionForm")
 function deleteTransactionConfirmed(id) {
   if (!confirm("क्या आप यह एंट्री Delete करना चाहते हैं?")) return;
   transactions = transactions.filter(t => t.id !== id);
-  saveData();
+  saveData(true);
   updateDashboard();
 }
 
@@ -2806,7 +2889,7 @@ function saveBudgetConfirmed() {
     return;
   }
   budget = value;
-  saveData();
+  saveData(true);
   updateDashboard();
   alert("Budget सेव हो गया!");
 }
@@ -2848,7 +2931,7 @@ function addCategoryConfirmed() {
   });
 
   input.value = "";
-  saveData();
+  saveData(true);
   renderCategories();
   fillCategories();
 }
@@ -2861,7 +2944,7 @@ function deleteCategoryConfirmed(id) {
 
   if (!confirm("क्या इस कैटेगरी को हटाना चाहते हैं?")) return;
   categories = categories.filter(c => c.id !== id);
-  saveData();
+  saveData(true);
   renderCategories();
   fillCategories();
 }
@@ -2869,7 +2952,7 @@ function deleteCategoryConfirmed(id) {
 function exportData() {
   const backup = {
     app: "GharKharch",
-    version: 8,
+    version: 9,
     exportedAt: new Date().toISOString(),
     transactions,
     categories,
@@ -2914,7 +2997,7 @@ document.getElementById("importFile").addEventListener("change", async e => {
 
     if (
       data.app !== "GharKharch" ||
-      ![1, 2, 3, 4, 5, 6, 7, 8].includes(data.version) ||
+      ![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(data.version) ||
       !validCategories ||
       !validTransactions ||
       !validBudget
@@ -2945,7 +3028,7 @@ document.getElementById("importFile").addEventListener("change", async e => {
     }
     budget = Number(data.budget);
 
-    saveData();
+    saveData(true);
     fillMemberDropdowns();
     renderMembers();
     updateDashboard();
@@ -2972,7 +3055,7 @@ function clearDataConfirmed() {
   budget = 0;
   currentSelectedPerson = "";
 
-  saveData();
+  saveData(true);
   fillMemberDropdowns();
   renderMembers();
   updateDashboard();
@@ -3046,6 +3129,7 @@ document.getElementById("pinVerifyModal").addEventListener("click", e => {
 });
 
 function initApp() {
+  registerSingleFilePWA();
   loadData();
   applyTheme();
   applyLanguage();
